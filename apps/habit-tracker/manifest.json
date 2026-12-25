@@ -1,0 +1,15 @@
+{
+  "name": "Habits",
+  "short_name": "Habits",
+  "description": "A daily habit tracker where every streak grows a coil pot.",
+  "start_url": "/apps/habit-tracker/",
+  "scope": "/apps/habit-tracker/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#47121e",
+  "theme_color": "#47121e",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

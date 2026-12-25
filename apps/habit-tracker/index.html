@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Habits">
+<meta name="theme-color" content="#47121e">
+<meta name="description" content="A daily habit tracker where every streak grows a coil pot.">
+<title>Habits</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<style>
+/* Plan: the page is one day, dawn pink > morning yellow > midday blue > night navy. Each habit is a coil pot; a streak day adds a coil. */
+@font-face{font-family:Fredoka;font-weight:400 700;font-display:swap;src:url(fonts/fredoka-latin.woff2) format("woff2")}
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);color-scheme:light dark;--bg:light-dark(#ffc4bd,#3b1a22);--ink:light-dark(#47121e,#ffe1dc);--sheet:light-dark(#fff,#241a2a);--sink:light-dark(#2b1722,#f6eaf0);--hot:#e0264f}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}html:has(dialog[open]){overflow:hidden}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:500 16px/1.4 Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+h1,h2,h3,p{margin:0;line-height:1.1}h1,h2{font-weight:600}
+/* iOS draws white status-bar text over the page, so keep a dark strip behind it. */
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--safe-top);background:#47121e;z-index:4}
+header.band{padding-top:calc(var(--safe-top) + 22px)}
+#main{flex:1;display:flex;flex-direction:column}#main>:last-child{flex:1;padding-bottom:calc(var(--safe-bottom) + 28px)}
+.band{padding:22px calc(max(4vw,16px) + var(--safe-right)) 28px calc(max(4vw,16px) + var(--safe-left));background:var(--b);color:var(--i)}.in{max-width:1080px;margin:auto}
+.am{--b:light-dark(#ffcf3f,#4d3700);--i:light-dark(#3b2700,#ffe9ab);--d:light-dark(#fff,#ffdf7e);--di:#3b2700;--t:light-dark(#ffffff70,#ffffff17)}
+.day{--b:light-dark(#61c5ee,#0b3f5a);--i:light-dark(#042c40,#d2f0ff);--d:light-dark(#fff,#aee4fc);--di:#042c40;--t:light-dark(#ffffff70,#ffffff17)}
+.pm{--b:light-dark(#27327a,#10153a);--i:#e6e9ff;--d:light-dark(#fff,#c3caff);--di:#151c52;--t:#ffffff1f}
+svg.ic{width:1em;height:1em;fill:currentColor;display:block;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tabs{display:flex;background:light-dark(#ffffff80,#ffffff1c);border-radius:99px;padding:4px;margin-right:auto}
+.tabs button{min-height:44px;padding:0 20px;border-radius:99px;font-weight:600}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.add{width:48px;height:48px;border-radius:50%;background:var(--hot);color:#fff;font-size:28px;line-height:1}
+.sum{display:flex;align-items:end;gap:14px;margin:18px 0 16px}.sum b{font-size:72px;line-height:.8;font-weight:700}.sum h1{font-size:32px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:520px}
+.wk button{display:grid;justify-items:center;gap:4px;font-size:14px;padding:6px 0;border-radius:16px}.wk [aria-pressed=true]{background:light-dark(#ffffff90,#ffffff24)}
+.wk i{font-style:normal;font-weight:600;font-size:16px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(var(--bg) 58%,#0000 60%),conic-gradient(var(--hot) var(--p),light-dark(#ffffffb0,#ffffff2e) 0)}
+.wk .full i{background:var(--hot);color:#fff}.note{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.rnd{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:light-dark(#ffffff80,#ffffff1c)}.start{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}.start button{min-height:50px;padding:0 20px;border-radius:17px;font-weight:600;background:light-dark(#ffffff80,#ffffff1c)}.start .p{background:var(--hot);color:#fff}.lnk{min-height:44px;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+</style>
+<header class="band" style="--b:var(--bg);--i:var(--ink)"><div class="in"><div class="top"><div class="tabs"><button id="t-today">Today</button><button id="t-shelf">Streaks</button></div><button class="rnd" data-a="more" aria-label="Backup and restore"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="add" id="add" aria-label="Add a habit">+</button></div><div id="head"><div class="sum"><h1>Setting out your day</h1></div></div><p class="note" id="msg" role="status" hidden></p></div></header>
+<style>
+.bh{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}.bh h2{font-size:32px;margin-right:auto}.bh span{font-weight:600}
+.bh .st{background:var(--i);color:var(--b);border-radius:99px;padding:5px 13px}
+.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(154px,1fr))}
+.t{position:relative;background:var(--t);border-radius:26px;min-height:174px;display:flex;flex-direction:column;transition:background .2s}
+.t.on{background:var(--d);color:var(--di)}
+.hit{flex:1;text-align:left;padding:14px;border-radius:26px;display:flex;flex-direction:column;justify-content:space-between;width:100%;gap:8px}
+.hit>span{font-size:18px;line-height:1.15;font-weight:600;overflow-wrap:break-word}.hit small{display:block;font-size:14px;font-weight:500;margin-top:3px}
+.bx{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:28px;border:3px solid currentColor}.on .bx{background:var(--hot);border-color:var(--hot);color:#fff}
+.k{position:absolute;right:4px;top:4px;padding:6px;border-radius:20px;display:grid;justify-items:center;min-width:72px}.k svg{width:58px;height:72px;display:block}.k b{font-size:24px;line-height:1;font-weight:700}
+.ps{min-height:44px;margin:-6px 10px 8px;padding:0 10px;border:2px dashed currentColor;border-radius:16px;font-size:14px;font-weight:600}
+.pop .bx{animation:pop .45s}.pop .k svg{animation:grow .55s;transform-origin:50% 100%}
+@keyframes pop{40%{transform:scale(1.35)}}@keyframes grow{35%{transform:scale(1.18,.8)}65%{transform:scale(.92,1.2)}}
+.w{grid-column:1/-1;overflow:hidden;padding:14px}.w>*{position:relative}.w .lv{position:absolute;inset:auto 0 0;background:light-dark(#1b8fd0,#1a86c0);transition:height .5s cubic-bezier(.3,1.5,.6,1);opacity:.38}
+.w.on .lv{opacity:.3}.w .hd{padding-right:84px;min-height:92px}.w .hd b{font-size:56px;line-height:1;font-weight:700}.w .hd small{font-size:18px}.w .k{position:absolute}
+.w .pm2{display:flex;gap:10px;align-items:stretch}.pips{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(32px,1fr));gap:4px}
+.pips button{height:48px;display:grid;place-items:center;font-size:30px;opacity:.28;border-radius:14px}.pips .f{opacity:1}
+.stp{width:58px;min-height:58px;border-radius:20px;background:var(--i);color:var(--b);font-size:30px;font-weight:600;flex:none}.on .stp{background:var(--di);color:var(--d)}.stp.mi{background:none;color:inherit;border:3px solid currentColor}
+@media(max-width:519px){.g.odd .t:last-child{grid-column:1/-1;min-height:120px}}
+.emp{border:3px dashed currentColor;border-radius:26px;padding:22px;width:100%;font-weight:600;min-height:90px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));row-gap:22px}
+.shelf button{display:flex;flex-direction:column;align-items:center;justify-content:end;text-align:center;font-size:14px;line-height:1.15;font-weight:600}
+.shelf svg{width:92px;height:112px;display:block;max-width:100%}.shelf i{display:block;font-style:normal;align-self:stretch;background:light-dark(#c4574f,#8f3f48);color:#fff;font-size:22px;font-weight:700;padding:5px 0;margin-bottom:7px}.shelf span{padding:0 5px;min-height:34px}
+.lead{font-size:18px;margin:8px 0 20px;max-width:52ch;line-height:1.35}
+</style>
+<main id="main"></main>
+<style>
+dialog{border:0;padding:0;background:var(--sheet);color:var(--sink);border-radius:30px 30px 0 0;width:100%;max-width:560px;max-height:min(92dvh,calc(100dvh - var(--safe-top) - 12px));margin:auto auto 0;overflow-y:auto}
+dialog::backdrop{background:#1a0a18a6}dialog[open]{animation:up .28s}@keyframes up{from{transform:translateY(60px);opacity:0}}
+@media(min-width:700px){dialog{margin:auto;border-radius:30px}}
+.sh{padding:20px 20px calc(var(--safe-bottom) + 20px);display:grid;gap:18px}.sh header{display:flex;align-items:center;gap:12px}.sh h2{font-size:28px;flex:1;overflow-wrap:break-word}
+.x{width:44px;height:44px;border-radius:50%;background:light-dark(#0000000f,#ffffff1c);font-size:22px;flex:none}
+.hero{display:flex;align-items:center;gap:18px}.hero svg{width:130px;height:158px;flex:none}.hero b{font-size:76px;line-height:.85;font-weight:700;display:block}
+.hero p{line-height:1.35;margin-top:8px}.bar{height:12px;border-radius:9px;background:light-dark(#00000014,#ffffff24);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--hot);border-radius:9px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}.cal button,.cal em{height:44px;border-radius:14px;font-style:normal;display:grid;place-items:center}.cal em{height:22px;font-size:13px}
+.cal button{background:light-dark(#0000000d,#ffffff17)}.cal .y{background:var(--hot);color:#fff;font-weight:600}.cal .z{border:2px dashed var(--hot)}.cal .now{outline:2px solid var(--sink)}.cal :disabled{opacity:.3;cursor:default}
+.mo{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:18px;margin-bottom:6px}
+.btn{min-height:50px;border-radius:17px;padding:0 18px;font-weight:600;background:light-dark(#0000000f,#ffffff1c)}.btn.p{background:var(--hot);color:#fff}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+label,.fl{display:grid;gap:7px;font-weight:600}input[type=text],input[type=number]{width:100%;height:50px;border-radius:15px;border:2px solid light-dark(#00000030,#ffffff45);background:none;padding:0 14px;font-size:17px;font-weight:500}
+.pick{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}.pick button{height:46px;border-radius:14px;background:light-dark(#0000000d,#ffffff17);display:grid;place-items:center;font-size:25px}.pick.tx button{font-size:16px;font-weight:600}
+.pick [aria-pressed=true]{background:var(--sink);color:var(--sheet)}.sw button{background:var(--c)!important}.sw [aria-pressed=true]{box-shadow:0 0 0 3px var(--sheet),0 0 0 6px var(--sink)}
+.b3{grid-template-columns:repeat(3,1fr)}.b7{grid-template-columns:repeat(7,minmax(0,1fr))}.two{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+#toast{position:fixed;inset:auto auto calc(var(--safe-bottom) + 22px) 50%;margin:0;border:0;transform:translateX(-50%);background:#2b1026;color:#fff;border-radius:20px;padding:8px 18px;display:flex;gap:14px;align-items:center;min-height:52px;font-weight:600;width:max-content;max-width:calc(100% - 32px);z-index:5;box-shadow:0 6px 24px #0005}#toast[hidden]{display:none}
+.cf{position:fixed;width:14px;height:9px;border-radius:5px;pointer-events:none;z-index:6;animation:cf 1s cubic-bezier(.2,.7,.5,1) forwards}@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(500deg);opacity:0}}
+</style>
+<dialog id="dlg" aria-label="Habit"></dialog>
+<div id="toast" role="status" popover="manual" hidden></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script>{
+'use strict';
+const IC={
+alarm:"M61.66,37.66l-32,32A8,8,0,0,1,18.34,58.34l32-32A8,8,0,0,1,61.66,37.66Zm176,20.68-32-32a8,8,0,0,0-11.32,11.32l32,32a8,8,0,0,0,11.32-11.32ZM224,136a96,96,0,1,1-96-96A96.11,96.11,0,0,1,224,136Zm-32,0a8,8,0,0,0-8-8H136V80a8,8,0,0,0-16,0v56a8,8,0,0,0,8,8h56A8,8,0,0,0,192,136Z",
+moon:"M235.54,150.21a104.84,104.84,0,0,1-37,52.91A104,104,0,0,1,32,120,103.09,103.09,0,0,1,52.88,57.48a104.84,104.84,0,0,1,52.91-37,8,8,0,0,1,10,10,88.08,88.08,0,0,0,109.8,109.8,8,8,0,0,1,10,10Z",
+bed:"M216,72H32V48a8,8,0,0,0-16,0V208a8,8,0,0,0,16,0V176H240v32a8,8,0,0,0,16,0V112A40,40,0,0,0,216,72ZM32,88h72v72H32Z",
+stretch:"M96,48a32,32,0,1,1,32,32A32,32,0,0,1,96,48ZM216,96H40a8,8,0,0,0,0,16h80v28.44L42.65,210.05A8,8,0,0,0,53.35,222l76.2-68.58L176,173.28V216a8,8,0,0,0,16,0V168a8,8,0,0,0-4.85-7.35L136,138.72V112h80a8,8,0,0,0,0-16Z",
+nophone:"M213.38,221.92a8,8,0,0,1-11.3-.54l-2.26-2.48A24,24,0,0,1,176,240H80a24,24,0,0,1-24-24V60.69L42.08,45.38A8,8,0,1,1,53.92,34.62l160,176A8,8,0,0,1,213.38,221.92Zm-27.3-65.71A8,8,0,0,0,200,150.83V40a24,24,0,0,0-24-24H76.7a8,8,0,0,0-5.92,13.38Z",
+scale:"M239.43,133l-32-80A8,8,0,0,0,200,48a8.27,8.27,0,0,0-1.73.21L136,62V40a8,8,0,0,0-16,0V65.58L54.27,80.21A8,8,0,0,0,48.57,85l-32,80a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32a7.92,7.92,0,0,0-.57-3L66.92,93.77,120,82V208H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16H136V78.42L187,67.1,160.57,133a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32A7.92,7.92,0,0,0,239.43,133Zm-160,35H32.62L56,109.54Zm97.24-32L200,77.54,223.38,136Z",
+drop:"M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75Zm9.85,105.59a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z",
+cookie:"M224,120a40,40,0,0,1-40-40,8,8,0,0,0-8-8,40,40,0,0,1-40-40,8,8,0,0,0-8-8A104,104,0,1,0,232,128,8,8,0,0,0,224,120ZM75.51,99.51a12,12,0,1,1,0,17A12,12,0,0,1,75.51,99.51Zm25,73a12,12,0,1,1,0-17A12,12,0,0,1,100.49,172.49Zm23-40a12,12,0,1,1,17,0A12,12,0,0,1,123.51,132.49Zm41,48a12,12,0,1,1,0-17A12,12,0,0,1,164.49,180.49Z",
+wine:"M205.33,103.67,183.56,29.74A8,8,0,0,0,175.89,24H80.11a8,8,0,0,0-7.67,5.74L50.67,103.67a63.46,63.46,0,0,0,17.42,64.67A87.41,87.41,0,0,0,120,191.63V232H88a8,8,0,1,0,0,16h80a8,8,0,1,0,0-16H136V191.63a87.39,87.39,0,0,0,51.91-23.29A63.48,63.48,0,0,0,205.33,103.67ZM86.09,40h83.82L190,108.19c.09.3.17.6.25.9-21.42,7.68-45.54-1.6-58.63-8.23C106.43,88.11,86.43,86.49,71.68,88.93Z",
+sparkle:"M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z",
+hand:"M216,104v48a88,88,0,0,1-176,0V64a16,16,0,0,1,32,0v56a8,8,0,0,0,16,0V32a16,16,0,0,1,32,0v80a8,8,0,0,0,16,0V48a16,16,0,0,1,32,0v80.67A48.08,48.08,0,0,0,128,176a8,8,0,0,0,16,0,32,32,0,0,1,32-32,8,8,0,0,0,8-8V104a16,16,0,0,1,32,0Z",
+piano:"M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM88,208H48V48H72v96a8,8,0,0,0,8,8h8Zm64,0H104V152h8a8,8,0,0,0,8-8V48h16v96a8,8,0,0,0,8,8h8Zm56,0H168V152h8a8,8,0,0,0,8-8V48h24V208Z",
+tv:"M216,64H147.31l34.35-34.34a8,8,0,1,0-11.32-11.32L128,60.69,85.66,18.34A8,8,0,0,0,74.34,29.66L108.69,64H40A16,16,0,0,0,24,80V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64Zm0,136H40V80H216V200ZM200,100v80a4,4,0,0,1-4,4H60a4,4,0,0,1-4-4V100a4,4,0,0,1,4-4H196A4,4,0,0,1,200,100Z",
+book:"M240,56V200a8,8,0,0,1-8,8H160a24,24,0,0,0-24,23.94,7.9,7.9,0,0,1-5.12,7.55A8,8,0,0,1,120,232a24,24,0,0,0-24-24H24a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H88a32,32,0,0,1,32,32v87.73a8.17,8.17,0,0,0,7.47,8.25,8,8,0,0,0,8.53-8V80a32,32,0,0,1,32-32h64A8,8,0,0,1,240,56Z",
+run:"M120,56a32,32,0,1,1,32,32A32,32,0,0,1,120,56Zm103.28,74.08a8,8,0,0,0-10.6-4c-.25.12-26.71,10.72-72.18-20.19-52.29-35.54-88-7.77-89.51-6.57a8,8,0,1,0,10,12.48c.26-.21,25.12-19.5,64.07,3.27-4.25,13.35-12.76,31.82-25.25,47-18.56,22.48-41.11,32.56-67,30A8,8,0,0,0,31.2,208a92.29,92.29,0,0,0,9.34.47c27.38,0,52-12.38,71.63-36.18.57-.69,1.14-1.4,1.69-2.1C133.31,175.29,168,190.3,168,232a8,8,0,0,0,16,0c0-24.65-10.08-45.35-29.15-59.86a104.29,104.29,0,0,0-31.31-15.81A169.31,169.31,0,0,0,139,124c26.14,16.09,46.84,20,60.69,20,12.18,0,19.06-3,19.67-3.28A8,8,0,0,0,223.28,130.08Z",
+gym:"M200,64V192a16,16,0,0,1-16,16H168a16,16,0,0,1-16-16V136H104v56a16,16,0,0,1-16,16H72a16,16,0,0,1-16-16V64A16,16,0,0,1,72,48H88a16,16,0,0,1,16,16v56h48V64a16,16,0,0,1,16-16h16A16,16,0,0,1,200,64ZM36,72H32A16,16,0,0,0,16,88v32H8.27A8.18,8.18,0,0,0,0,127.47,8,8,0,0,0,8,136h8v32a16,16,0,0,0,16,16h4a4,4,0,0,0,4-4V76A4,4,0,0,0,36,72Zm220,55.47a8.18,8.18,0,0,0-8.25-7.47H240V88a16,16,0,0,0-16-16h-4a4,4,0,0,0-4,4V180a4,4,0,0,0,4,4h4a16,16,0,0,0,16-16V136h8A8,8,0,0,0,256,127.47Z",
+walk:"M120,48a32,32,0,1,1,32,32A32,32,0,0,1,120,48Zm88,88c-28.64,0-41.81-13.3-55.75-27.37-3.53-3.57-7.18-7.26-11-10.58-37-32.14-96.22,22.73-98.72,25.08a8,8,0,0,0,10.95,11.66A163.88,163.88,0,0,1,84,113c13.78-7.38,25.39-10.23,34.7-8.58L64.66,228.81a8,8,0,0,0,4.15,10.52A7.84,7.84,0,0,0,72,240a8,8,0,0,0,7.34-4.81l33.59-77.27L144,180.12V232a8,8,0,0,0,16,0V176a8,8,0,0,0-3.35-6.51l-37.2-26.57L132.88,112c2.64,2.44,5.26,5.07,8,7.84C155.05,134.19,172.69,152,208,152a8,8,0,0,0,0-16Z",
+heart:"M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z",
+leaf:"M223.45,40.07a8,8,0,0,0-7.52-7.52C139.8,28.08,78.82,51,52.82,94a87.09,87.09,0,0,0-12.76,49A101.72,101.72,0,0,0,46.7,175.2a4,4,0,0,0,6.61,1.43l85-86.3a8,8,0,0,1,11.32,11.32L56.74,195.94,42.55,210.13a8.2,8.2,0,0,0-.6,11.1,8,8,0,0,0,11.71.43l16.79-16.79c14.14,6.84,28.41,10.57,42.56,11.07q1.67.06,3.33.06A86.93,86.93,0,0,0,162,203.18C205,177.18,227.93,116.21,223.45,40.07Z",
+coffee:"M208,80H32a8,8,0,0,0-8,8v48a96.3,96.3,0,0,0,32.54,72H32a8,8,0,0,0,0,16H208a8,8,0,0,0,0-16H183.46a96.59,96.59,0,0,0,27-40.09A40,40,0,0,0,248,128v-8A40,40,0,0,0,208,80Zm24,48a24,24,0,0,1-17.2,23,95.78,95.78,0,0,0,1.2-15V97.38A24,24,0,0,1,232,120ZM112,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Zm32,0V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0ZM80,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Z",
+pencil:"M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM192,108.68,147.31,64l24-24L216,84.68Z",
+brush:"M232,32a8,8,0,0,0-8-8c-44.08,0-89.31,49.71-114.43,82.63A60,60,0,0,0,32,164c0,30.88-19.54,44.73-20.47,45.37A8,8,0,0,0,16,224H92a60,60,0,0,0,57.37-77.57C182.3,121.31,232,76.08,232,32ZM124.42,113.55q5.14-6.66,10.09-12.55A76.23,76.23,0,0,1,155,121.49q-5.9,4.94-12.55,10.09A60.54,60.54,0,0,0,124.42,113.55Zm42.7-2.68a92.57,92.57,0,0,0-22-22c31.78-34.53,55.75-45,69.9-47.91C212.17,55.12,201.65,79.09,167.12,110.87Z",
+pill:"M216.43,39.6a53.27,53.27,0,0,0-75.33,0L39.6,141.09a53.26,53.26,0,0,0,75.32,75.31L216.43,114.91A53.32,53.32,0,0,0,216.43,39.6Zm-11.32,64-50.75,50.74-52.69-52.68,50.75-50.75a37.26,37.26,0,0,1,52.69,52.69ZM189.68,82.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,1,1-11.31-11.32l24-24A8,8,0,0,1,189.68,82.34Z",
+tooth:"M168,24H88A56,56,0,0,0,32,79.75c0,42.72,8,75.4,14.7,95.28,8.72,25.8,20.62,45.49,32.64,54A15.67,15.67,0,0,0,88.47,232a16.09,16.09,0,0,0,16-14.9c.85-11.52,5-49.11,23.53-49.11s22.68,37.59,23.53,49.11a16.09,16.09,0,0,0,9.18,13.36,15.69,15.69,0,0,0,15.95-1.41c12-8.53,23.92-28.22,32.64-54C216,155.15,224,122.47,224,79.75A56,56,0,0,0,168,24Zm3,56.57A8,8,0,1,1,165,95.42L128,80.61,91,95.42A8,8,0,1,1,85,80.57L106.46,72,85,63.42A8,8,0,1,1,91,48.57l37,14.81,37-14.81A8,8,0,1,1,171,63.42L149.54,72Z",
+sun:"M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm8,24a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z",
+music:"M212.92,17.71a7.89,7.89,0,0,0-6.86-1.46l-128,32A8,8,0,0,0,72,56V166.1A36,36,0,1,0,88,196V102.25l112-28V134.1A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.71Z",
+apple:"M51.18,145.51A95.5,95.5,0,0,1,32,88c0-1.41,0-2.81.09-4.21a4,4,0,0,1,4-3.79H107a4,4,0,0,1,2.83,6.83ZM120,183.66V99.31L61.83,157.49A95.68,95.68,0,0,0,120,183.66Zm84.82-38.15A95.5,95.5,0,0,0,224,88c0-1.41,0-2.81-.09-4.21a4,4,0,0,0-4-3.79H149a4,4,0,0,0-2.83,6.83ZM248,80h-4.08a4,4,0,0,0-4,4.14c0,1.28.07,2.57.07,3.86A112,112,0,0,1,16,88c0-1.29,0-2.58.07-3.86a4,4,0,0,0-4-4.14H8a8,8,0,0,0-8,8,128,128,0,1,0,256,0A8,8,0,0,0,248,80ZM136,99.31v84.35a95.68,95.68,0,0,0,58.17-26.17Z",
+brain:"M212,76V72a44,44,0,0,0-74.86-31.31,3.93,3.93,0,0,0-1.14,2.8v88.72a4,4,0,0,0,6.2,3.33A47.67,47.67,0,0,1,167.68,128a8.18,8.18,0,0,1,8.31,7.58,8,8,0,0,1-8,8.42,32,32,0,0,0-32,32v33.88a4,4,0,0,0,1.49,3.12,47.92,47.92,0,0,0,74.21-17.16,4,4,0,0,0-4.49-5.56A68.06,68.06,0,0,1,192,192h-7.73a8.18,8.18,0,0,1-8.25-7.47,8,8,0,0,1,8-8.53h8a51.6,51.6,0,0,0,24-5.88v0A52,52,0,0,0,212,76Zm-12,36h-4a36,36,0,0,1-36-36V72a8,8,0,0,1,16,0v4a20,20,0,0,0,20,20h4a8,8,0,0,1,0,16ZM88,28A44.05,44.05,0,0,0,44,72v4a52,52,0,0,0-4,94.12h0A51.6,51.6,0,0,0,64,176h7.73A8.18,8.18,0,0,1,80,183.47,8,8,0,0,1,72,192H64a67.48,67.48,0,0,1-15.21-1.73,4,4,0,0,0-4.5,5.55A47.93,47.93,0,0,0,118.51,213a4,4,0,0,0,1.49-3.12V176a32,32,0,0,0-32-32,8,8,0,0,1-8-8.42A8.18,8.18,0,0,1,88.32,128a47.67,47.67,0,0,1,25.48,7.54,4,4,0,0,0,6.2-3.33V43.49a4,4,0,0,0-1.14-2.81A43.85,43.85,0,0,0,88,28Zm8,48a36,36,0,0,1-36,36H56a8,8,0,0,1,0-16h4A20,20,0,0,0,80,76V72a8,8,0,0,1,16,0Z",
+phone:"M231.88,175.08A56.26,56.26,0,0,1,176,224C96.6,224,32,159.4,32,80A56.26,56.26,0,0,1,80.92,24.12a16,16,0,0,1,16.62,9.52l21.12,47.15,0,.12A16,16,0,0,1,117.39,96c-.18.27-.37.52-.57.77L96,121.45c7.49,15.22,23.41,31,38.83,38.51l24.34-20.71a8.12,8.12,0,0,1,.75-.56,16,16,0,0,1,15.17-1.4l.13.06,47.11,21.11A16,16,0,0,1,231.88,175.08Z",
+money:"M226,88.08c-.4-1-.82-2-1.25-3a87.93,87.93,0,0,0-30.17-37H216a8,8,0,0,0,0-16H112a88.12,88.12,0,0,0-87.72,81A32,32,0,0,0,0,144a8,8,0,0,0,16,0,16,16,0,0,1,8.57-14.16A87.69,87.69,0,0,0,46,178.22l12.56,35.16A16,16,0,0,0,73.64,224H86.36a16,16,0,0,0,15.07-10.62l1.92-5.38h57.3l1.92,5.38A16,16,0,0,0,177.64,224h12.72a16,16,0,0,0,15.07-10.62L221.64,168H224a24,24,0,0,0,24-24V112A24,24,0,0,0,226,88.08ZM152,72H112a8,8,0,0,1,0-16h40a8,8,0,0,1,0,16Zm28,56a12,12,0,1,1,12-12A12,12,0,0,1,180,128Z",
+home:"M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z",
+star:"M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"
+};
+const GL=['#1f9e93','#e0264f','#2f62d9','#f08a24','#8a4fc9','#3d9a4a','#e35f9c','#155e75','#d6a400','#5c6bc0'],CLAY='#c67a4f',GOLD='#f2c230';
+const BL={am:'Morning',day:'All day',pm:'Night'},MS=[3,7,14,21,30,50,75,100,150,200,365],WD=['S','M','T','W','T','F','S'];
+const PR=[t=>13+14*Math.sin(Math.PI*t**.8),t=>8+18*Math.exp(-(((t-.32)/.26)**2))+Math.max(0,t-.8)*28,t=>11+16*Math.sqrt(t),t=>21+5*Math.sin(Math.PI*t)-Math.max(0,t-.8)*32];
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const ic=k=>`<svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><path d="${IC[k]||IC.star}"/></svg>`;
+const CK='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dt=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c,12)};
+const add=(k,n)=>{const d=dt(k);d.setDate(d.getDate()+n);return key(d)};
+const now=()=>key(new Date(Date.now()-108e5)); // the day rolls over at 3am, so late nights still count
+const dn=n=>n+(n===1?' day':' days');
+
+let H=[],L={},today=now(),sel=today,view='today',ready=false,pop='',days=[],S={},open=null,draft=null,mon='',tt;
+
+// A pot: one coil per streak day. Glazed from day 7, gold band at 50, gold rim at 100.
+const pot=(n,h)=>{const sh=PR[[...h.id].reduce((a,c)=>a+c.charCodeAt(),0)%4],R=Math.min(n,30),T=n?10+56*(1-Math.exp(-n/12)):0,th=T/(R||1),g=n<7?0:Math.min(1,.35+(n-7)/22);let o='';
+for(let j=0;j<R;j++){const r=sh((j+.5)*th/66),y=76-(j+1)*th,q=(j+1)/R;const c=(n>=100&&j===R-1)||(n>=50&&j===Math.floor(R*.6))?GOLD:q>1-g?GL[h.c%GL.length]:CLAY;
+o+=`<rect x="${(32-r).toFixed(1)}" y="${y.toFixed(1)}" width="${(2*r).toFixed(1)}" height="${(th+.5).toFixed(1)}" rx="${Math.min(4,th/2).toFixed(1)}" fill="${c}"/><rect x="${(32+r*.35).toFixed(1)}" y="${y.toFixed(1)}" width="${(r*.62).toFixed(1)}" height="${(th+.4).toFixed(1)}" rx="${Math.min(4,th/2).toFixed(1)}" fill="#200" opacity=".17"/><rect x="${(32-r*.72).toFixed(1)}" y="${(y+th*.2).toFixed(1)}" width="${(r*.3).toFixed(1)}" height="${(th*.4).toFixed(1)}" rx="1" fill="#fff" opacity=".38"/>`}
+if(!n)o=`<path d="M22 76q0-9 10-9t10 9z" fill="${CLAY}" opacity=".6"/>`;
+return`<svg viewBox="0 0 64 80" aria-hidden="true">${o}<ellipse cx="32" cy="77" rx="29" ry="3" fill="currentColor" opacity=".75"/></svg>`};
+
+// Editing a habit's goal or days only applies from today: h.r keeps the earlier rules, each valid through date u, so old streaks stay as earned.
+const rule=(h,d)=>h.r?.find(x=>d<=x.u)||h;
+const val=(h,d)=>L[d]?.[h.id]||0,done=(h,d)=>val(h,d)>=rule(h,d).t,pass=(h,d)=>val(h,d)===-1;
+const due=(h,d)=>rule(h,d).w.includes(dt(d).getDay());
+const list=(b,d)=>H.filter(h=>(!b||h.b===b)&&(due(h,d)||val(h,d)));
+const kept=(h,d)=>done(h,d)||pass(h,d);
+const calc=()=>{const f=Object.keys(L).filter(d=>Object.values(L[d]).some(Boolean)).sort()[0]||today;days=[];for(let d=f;d<=today;d=add(d,1))days.push([d,dt(d).getDay()]);
+S={};for(const h of H){let run=0,best=0,tot=0,s='',e='',past=[];for(const[d,w]of days){if(done(h,d)){if(!run)s=d;run++;tot++;e=d;best=Math.max(best,run)}else if(pass(h,d)||!rule(h,d).w.includes(w)||d===today);else{if(run>2)past.push({n:run,s,e});run=0}}S[h.id]={cur:run,best,tot,past}}
+const from={};for(const h of H)from[h.id]=[h.k,...(days.find(([d])=>val(h,d))||[]).slice(0,1)].sort()[0];for(const b in BL){let r=0;for(const[d]of days){const l=H.filter(h=>h.b===b&&due(h,d)&&(from[h.id]<=d));if(!l.length)continue;if(l.every(h=>kept(h,d)))r++;else if(d!==today)r=0}S[b]=r}};
+
+const tile=h=>{const d=sel,G=rule(h,d).t,v=val(h,d),on=done(h,d),ps=pass(h,d),n=S[h.id].cur,cl=(on||ps?' on':'')+(pop===h.id?' pop':''),nm=esc(h.n);
+const k=`<button class="k" data-a="open" data-h="${esc(h.id)}" aria-label="${nm}: ${dn(n)} streak, details">${pot(n,h)}<b>${n}</b></button>`;
+if(G>1){const c=Math.max(0,v);return`<div class="t w${cl}"><div class="lv" style="height:${Math.min(100,c/G*100)}%"></div><div class="hd"><b>${c}</b> <small>of ${G} ${esc(h.u)}</small><h3 style="font-size:20px;margin-top:8px">${nm}</h3></div>${k}<div class="pm2"><button class="stp mi" data-a="dec" data-h="${esc(h.id)}" aria-label="One less">−</button>${G<=12?`<div class="pips">${Array.from({length:G},(_,i)=>`<button class="${i<c?'f':''}" data-a="pip" data-n="${i+1}" data-h="${esc(h.id)}" aria-label="Set to ${i+1}">${ic(h.i)}</button>`).join('')}</div>`:'<div class="pips"></div>'}<button class="stp" data-a="inc" data-h="${esc(h.id)}" aria-label="One more">+</button></div></div>`}
+return`<div class="t${cl}"><button class="hit" data-a="tog" data-h="${esc(h.id)}" aria-pressed="${on}"><i class="bx">${on?CK:ic(h.i)}</i><span>${nm}${ps?`<small>${esc(h.p)}, streak safe</small>`:''}</span></button>${k}${h.p&&!on&&!ps?`<button class="ps" data-a="pass" data-h="${esc(h.id)}">${esc(h.p)}</button>`:''}</div>`};
+
+const render=()=>{today=now();calc();const f=document.activeElement?.dataset||{},main=$('main');
+$('t-today').setAttribute('aria-pressed',view==='today');$('t-shelf').setAttribute('aria-pressed',view==='shelf');
+if(!ready)return;
+if(view==='today'){const l=list('',sel),c=l.filter(h=>kept(h,sel)).length,D=dt(sel);
+$('head').innerHTML=`<div class="sum"><b>${c}</b><div><p>of ${l.length} done</p><h1>${D.toLocaleDateString('en-US',{weekday:'long'})}</h1><p>${D.toLocaleDateString('en-US',{month:'long',day:'numeric'})}</p></div></div><div class="wk">${Array.from({length:7},(_,i)=>{const d=add(today,i-6),a=list('',d),p=a.length?a.filter(h=>kept(h,d)).length/a.length:0;return`<button data-a="day" data-d="${d}" aria-pressed="${d===sel}" class="${p===1?'full':''}" style="--p:${p*100}%" aria-label="${dt(d).toDateString()}, ${Math.round(p*100)}% done">${WD[dt(d).getDay()]}<i>${dt(d).getDate()}</i></button>`}).join('')}</div>${sel!==today?'<p class="note">You’re editing a past day.<button class="lnk" data-a="day" data-d="'+today+'">Back to today</button></p>':''}${H.length?'':'<p class="note">Each habit grows a coil pot, one coil for every day of its streak.</p><div class="start"><button class="p" data-a="ideas">Start with a few ideas</button><button data-a="restore">Restore a backup</button></div>'}`;
+main.innerHTML=Object.keys(BL).map(b=>{const l=list(b,sel),c=l.filter(h=>kept(h,sel)).length;return`<section class="band ${b}" id="${b}"><div class="in"><div class="bh"><h2>${BL[b]}</h2>${S[b]>1?`<span class="st">${dn(S[b])} all done</span>`:''}<span>${c} of ${l.length}</span></div>${l.length?`<div class="g${l.filter(h=>rule(h,sel).t<2).length%2?' odd':''}">${[...l].sort((x,y)=>(rule(y,sel).t>1)-(rule(x,sel).t>1)).map(tile).join('')}</div>`:`<button class="emp" data-a="new" data-b="${b}">Add a habit to ${BL[b].toLowerCase()}</button>`}</div></section>`}).join('')}
+else{const top=[...H].sort((a,b)=>S[b.id].cur-S[a.id].cur),t=top[0],n=t?S[t.id].cur:0,past=H.flatMap(h=>S[h.id].past.map(p=>({...p,h}))).sort((a,b)=>b.n-a.n);
+$('head').innerHTML=`<div class="sum"><b>${n}</b><div><h1>${n===1?'day':'days'} going</h1><p>${n?esc(t.n)+' leads':'Check something off to start a pot'}</p></div></div>`;
+main.innerHTML=`<section class="band" style="--b:light-dark(#ffe0db,#2c131a);--i:var(--ink)"><div class="in"><h2 style="font-size:28px">On the shelf</h2><p class="lead">Every day adds a coil. At 7 days the glaze goes on, at 50 a gold band, at 100 a gold rim.</p><div class="shelf">${top.map(h=>`<button data-a="open" data-h="${esc(h.id)}">${pot(S[h.id].cur,h)}<i>${S[h.id].cur}</i><span>${esc(h.n)}</span></button>`).join('')}</div></div></section><section class="band pm"><div class="in"><h2 style="font-size:28px">Finished pots</h2><p class="lead">${past.length?'Streaks that ended. You still made these.':'When a streak of 3 days or more ends, its pot is kept here.'}</p><div class="shelf">${past.slice(0,60).map(p=>`<button data-a="open" data-h="${esc(p.h.id)}">${pot(p.n,p.h)}<i>${p.n}</i><span>${esc(p.h.n)}, ${dt(p.e).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></button>`).join('')}</div></div></section>`}
+pop='';if(open&&!draft)sheet();if(f.a){const q=[...document.querySelectorAll(`${$('dlg').open?'#dlg':'#main,#head'}`)].flatMap(x=>[...x.querySelectorAll(`[data-a="${f.a}"]`)]).find(e=>e.dataset.h===f.h&&e.dataset.n===f.n&&e.dataset.d===f.d);q?.focus({preventScroll:true})}};
+
+const toast=(m,un)=>{clearTimeout(tt);const t=$('toast'),hide=()=>{if(t.matches(':popover-open'))t.hidePopover();t.hidden=true};hide();t.textContent=m;if(un){const b=document.createElement('button');b.className='lnk';b.textContent='Undo';b.onclick=()=>{hide();un()};t.append(b)}t.hidden=false;t.showPopover?.();tt=setTimeout(hide,un?7000:3200)};
+const say=m=>{$('msg').textContent=m;$('msg').hidden=!m};
+const burst=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<34;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:50%;top:60%;background:${GL[i%GL.length]};--x:${(Math.random()-.5)*Math.min(innerWidth,700)}px;--y:${-80-Math.random()*380}px`;document.body.append(e);setTimeout(()=>e.remove(),1100)}};
+
+// Saving: one JSON blob in localStorage, mirrored to IndexedDB because iOS can evict localStorage. The newer copy wins on load.
+const KEY='habitTrackerState',tx=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('habit-tracker',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>no(q.error);q.onsuccess=()=>{const db=q.result,t=db.transaction('kv',mode),g=fn(t.objectStore('kv'));t.oncomplete=()=>{db.close();ok(g.result)};t.onerror=t.onabort=()=>{db.close();no(t.error)}}});
+const pack=()=>({app:'habit-tracker',v:1,at:Date.now(),habits:H,days:L});
+const persist=()=>{const s=pack();let ls=true;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{ls=false}
+new Promise(ok=>ok(tx('readwrite',o=>o.put(s,'state')))).then(()=>say(''),()=>say(ls?'':'That change could not be saved on this device. Export a backup before closing.'))};
+const isDay=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&key(dt(d))===d&&d>'2000';
+const num=(v,lo,hi,df)=>Number.isFinite(+v)?Math.min(hi,Math.max(lo,Math.round(+v))):df;
+const week=w=>{const x=Array.isArray(w)?[...new Set(w)].filter(n=>Number.isInteger(n)&&n>=0&&n<7).sort():[];return x.length?x:[0,1,2,3,4,5,6]};
+// Everything read from storage or a backup file goes through here.
+const clean=s=>{const seen=new Set(),habits=(Array.isArray(s?.habits)?s.habits:[]).filter(h=>h&&typeof h.id==='string'&&h.id&&typeof h.n==='string'&&h.n.trim()&&Object.hasOwn(BL,h.b)&&!seen.has(h.id)&&seen.add(h.id)).map(h=>({id:h.id,n:h.n.slice(0,40),b:h.b,t:num(h.t??1,1,60,1),u:String(h.u??'').slice(0,16),w:week(h.w),i:Object.hasOwn(IC,h.i)?h.i:'star',c:num(h.c??0,0,GL.length-1,0),p:String(h.p??'').slice(0,24),o:num(h.o??0,0,9999,0),k:isDay(h.k)?h.k:today,...(Array.isArray(h.r)&&h.r.length?{r:h.r.filter(x=>x&&isDay(x.u)).map(x=>({u:x.u,t:num(x.t??1,1,60,1),w:week(x.w)})).sort((a,b)=>a.u<b.u?-1:1)}:{})}));
+const log={};for(const[d,v]of Object.entries(s?.days||{}))if(isDay(d)&&v&&typeof v==='object')log[d]=Object.fromEntries(Object.entries(v).map(([k,n])=>[k,num(n,-1,99,0)]));
+return{at:+s?.at||0,habits,days:log}};
+const use=s=>{H=s.habits;L=s.days;sort()};
+const setV=(h,d,v)=>{const was=S[h.id].cur,bw=S[h.b];(L[d]??={})[h.id]=v;
+persist();
+render();const n=S[h.id].cur;if(n>was&&MS.includes(n)){toast(`${h.n}: ${dn(n)}${n===7?', glaze unlocked':n===50?', gold band':n===100?', gold rim':'!'}`);burst()}else if(d===today&&v&&S[h.b]>bw&&list(h.b,d).length>1){toast(`${BL[h.b]} block done`);burst()}};
+const sort=()=>H.sort((a,b)=>a.o-b.o||(a.id<b.id?-1:1));
+
+const sheet=()=>{const h=H.find(x=>x.id===open);if(!h){$('dlg').close();return}const s=S[h.id],nx=MS.find(m=>m>s.cur),m=dt(mon+'-01'),f=m.getDay(),len=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),y=$('dlg').scrollTop;
+$('dlg').innerHTML=`<div class="sh"><header><h2>${esc(h.n)}</h2><button class="x" data-a="close" aria-label="Close">×</button></header><div class="hero">${pot(s.cur,h)}<div style="flex:1"><b>${s.cur}</b>day streak<p>Best ${s.best}. Done ${dn(s.tot)} in total.</p>${nx?`<div class="bar"><i style="width:${s.cur/nx*100}%"></i></div><p>${nx-s.cur} to go until ${nx}</p>`:''}</div></div>
+<div><div class="mo"><button class="x" data-a="mon" data-n="-1" aria-label="Previous month">‹</button>${m.toLocaleDateString('en-US',{month:'long',year:'numeric'})}<button class="x" data-a="mon" data-n="1" aria-label="Next month">›</button></div><div class="cal">${WD.map(w=>`<em>${w}</em>`).join('')}${'<em></em>'.repeat(f)}${Array.from({length:len},(_,i)=>{const d=mon+'-'+String(i+1).padStart(2,'0');return`<button data-a="cal" data-d="${d}" class="${done(h,d)?'y':pass(h,d)?'z':''}${d===today?' now':''}" ${d>today?'disabled':''} aria-pressed="${done(h,d)}">${i+1}</button>`}).join('')}</div><p style="margin-top:10px;font-size:14px;line-height:1.35">Tap a day to fix it.${h.p?` Dashed means “${esc(h.p)}”: the streak holds but doesn’t grow.`:''}</p></div>
+<div class="row">${h.p?`<button class="btn" data-a="pass" data-h="${esc(h.id)}">${pass(h,sel)?'Clear':'Use'} “${esc(h.p)}” ${sel===today?'today':'on '+dt(sel).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</button>`:''}<button class="btn p" data-a="edit">Edit habit</button></div></div>`;$('dlg').scrollTop=y};
+const refocus=q=>document.querySelector('#dlg '+q)?.focus({preventScroll:true});
+
+const seg=(f,o,c='')=>`<div class="pick ${c}">${o.map(([v,l,a,s])=>`<button type="button" data-a="set" data-f="${f}" data-v="${v}" aria-pressed="${f==='w'?draft.w.includes(+v):String(draft[f])===String(v)}" ${a?`aria-label="${a}"`:''} ${s?`style="--c:${s}"`:''}>${l}</button>`).join('')}</div>`;
+const form=()=>{const h=draft,nu=!h.id,y=$('dlg').scrollTop;$('dlg').innerHTML=`<form class="sh" id="hf"><header><h2>${nu?'New habit':'Edit habit'}</h2><button type="button" class="x" data-a="close" aria-label="Close">×</button></header>
+<label>Name<input type="text" id="f-n" maxlength="40" required autocomplete="off" value="${esc(h.n)}" placeholder="Walk after lunch"></label>
+<div class="fl">When${seg('b',Object.entries(BL),'tx b3')}</div>
+<div class="fl">How you check it off${seg('m',[['1','One tap'],['2','Count up']],'tx b3')}</div>
+${h.m==2?`<div class="two"><label>Daily goal<input type="number" id="f-t" min="2" max="60" inputmode="numeric" value="${h.t>1?h.t:8}"></label><label>Unit<input type="text" id="f-u" maxlength="16" value="${esc(h.u)}" placeholder="cups"></label></div>`:''}
+<div class="fl">Days${seg('w',WD.map((w,i)=>[i,w,['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i]]),'tx b7')}</div>
+<div class="fl">Icon${seg('i',Object.keys(IC).map(k=>[k,ic(k),k]))}</div><div class="fl">Glaze${seg('c',GL.map((c,i)=>[i,'','Glaze '+(i+1),c]),'sw')}</div>
+<label>Allowed exception, if any<input type="text" id="f-p" maxlength="24" autocomplete="off" value="${esc(h.p)}" placeholder="Special occasion"></label>
+<button class="btn p">${nu?'Add habit':'Save'}</button>${nu?'':`<div class="row"><button type="button" class="btn" data-a="mv" data-n="-1">Move up</button><button type="button" class="btn" data-a="mv" data-n="1">Move down</button><button type="button" class="btn" data-a="del">Delete</button></div>`}</form>`;$('dlg').scrollTop=y};
+const read=()=>{const g=(i,f)=>{const e=$('f-'+i);if(e)draft[i]=f?f(e.value):e.value};g('n');g('u');g('p');g('t',v=>Math.max(2,Math.min(60,Math.round(+v)||8)))};
+const fresh=b=>({n:'',b,m:1,t:1,u:'',w:[0,1,2,3,4,5,6],i:'star',c:H.length%GL.length,p:''});
+const show=()=>{if(!$('dlg').open){$('dlg').showModal();$('dlg').scrollTop=0}};
+const A={
+day:e=>{sel=e.d;render()},
+tog:(e,h)=>{pop=h.id;setV(h,sel,done(h,sel)?0:1)},
+inc:(e,h)=>{pop=h.id;setV(h,sel,Math.min(99,Math.max(0,val(h,sel))+1))},
+dec:(e,h)=>{const v=val(h,sel);if(v)setV(h,sel,Math.max(0,v-1))},
+pip:(e,h)=>{const v=val(h,sel);pop=h.id;setV(h,sel,v===+e.n?v-1:+e.n)},
+pass:(e,h)=>setV(h,sel,pass(h,sel)?0:-1),
+open:(e,h)=>{open=h.id;draft=null;mon=sel.slice(0,7);sheet();show()},
+mon:e=>{const m=dt(mon+'-01');m.setMonth(m.getMonth()+ +e.n);const k=key(m).slice(0,7);if(k<=today.slice(0,7)){mon=k;sheet();refocus(`[data-a=mon][data-n="${e.n}"]`)}},
+cal:e=>{const h=H.find(x=>x.id===open);setV(h,e.d,done(h,e.d)?0:rule(h,e.d).t)},
+close:()=>$('dlg').close(),
+new:e=>{if(!ready)return;open=null;draft=fresh(e.b||'am');form();show()},
+edit:()=>{const h=H.find(x=>x.id===open);draft={...h,w:[...h.w],m:h.t>1?2:1};form();$('dlg').scrollTop=0},
+set:e=>{read();if(e.f==='w'){const v=+e.v;const w=draft.w.includes(v)?draft.w.filter(x=>x!==v):[...draft.w,v].sort();if(w.length)draft.w=w}else draft[e.f]=e.f==='c'||e.f==='m'?+e.v:e.v;form();document.querySelector(`#dlg [data-f="${e.f}"][data-v="${e.v}"]`)?.focus({preventScroll:true})},
+mv:e=>{const h=H.find(x=>x.id===draft.id),l=H.filter(x=>x.b===h.b),i=l.indexOf(h),j=i+ +e.n;if(!l[j])return toast('Already at the '+(j<0?'top':'bottom'));l.splice(i,1);l.splice(j,0,h);l.forEach((x,q)=>x.o=q);persist();draft.o=h.o;sort();render();toast(`Now ${j+1} of ${l.length} in ${BL[h.b].toLowerCase()}`)},
+del:()=>{const h=H.find(x=>x.id===draft.id);H=H.filter(x=>x!==h);persist();$('dlg').close();render();toast(h.n+' deleted',()=>{if(!H.some(x=>x.id===h.id))H.push(h);sort();persist();render()})},
+ideas:()=>{if(H.length)return;H=[['Stretch','am','stretch',0],['Drink water','day','drop',2,8,'cups'],['Go for a walk','day','walk',5],['Read before bed','pm','book',8]].map(([n,b,i,c,t,u],o)=>({...fresh(b),id:'h'+Date.now().toString(36)+o,n,i,c,o,t:t||1,u:u||'',k:today}));persist();render();toast('Tap a pot to edit its habit')},
+more:()=>{open=null;draft=null;$('dlg').innerHTML=`<div class="sh"><header><h2>Backup</h2><button class="x" data-a="close" aria-label="Close">×</button></header><p style="line-height:1.4">Your habits are saved only on this device. Export a backup now and then, or to move them to another device.</p><div class="row"><button class="btn p" data-a="export" ${H.length?'':'disabled'}>Export backup</button><button class="btn" data-a="restore">Restore backup</button></div></div>`;show()},
+export:async()=>{const n=`habits-${today}.json`,f=new File([JSON.stringify(pack(),null,1)],n,{type:'application/json'});
+if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}
+const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup saved as '+n)},
+restore:()=>$('file').click()};
+$('file').addEventListener('change',async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let s;try{s=clean(JSON.parse(await f.text()));if(!s.habits.length)throw 0}catch{return toast('That file isn’t a habits backup')}
+const n=s.habits.length+(s.habits.length===1?' habit':' habits');if(H.length&&!confirm(`Replace everything on this device with this backup (${n}, ${dn(Object.keys(s.days).length)} logged)?`))return;
+use(s);persist();$('dlg').close();view='today';sel=today;render();toast(n+' restored')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b){if(e.target===$('dlg'))$('dlg').close();return}const h=H.find(x=>x.id===b.dataset.h);if(b.dataset.h&&!h)return;const t=now();if(t!==today&&sel===today){sel=t;today=t;if(!b.closest('dialog')){render();toast('New day. Your list has been reset.');return}}A[b.dataset.a](b.dataset,h)});
+document.addEventListener('submit',e=>{e.preventDefault();read();const{m,...h}=draft;h.n=h.n.trim();h.p=(h.p||'').trim();if(!h.n)return;if(m==1){h.t=1;h.u=''}else{h.t=Math.max(2,h.t);h.u=(h.u||'times').trim()}
+const old=H.find(x=>x.id===h.id);if(!old){h.id='h'+Date.now().toString(36);h.k=today}if(!old||old.b!==h.b)h.o=Math.max(-1,...H.filter(x=>x.b===h.b).map(x=>x.o))+1;if(old&&(old.t!==h.t||String(old.w)!==String(h.w))&&Object.keys(L).some(d=>d<today&&L[d][h.id])){const u=add(today,-1);if(!old.r?.some(x=>x.u===u))h.r=[...(old.r||[]),{u,t:old.t,w:old.w}]}
+H=H.filter(x=>x.id!==h.id).concat(h);sort();persist();$('dlg').close();view='today';render();toast(old?'Saved':h.n+' added')});
+$('dlg').addEventListener('close',()=>{open=null;draft=null});
+$('t-today').onclick=()=>{view='today';render()};$('t-shelf').onclick=()=>{view='shelf';render()};$('add').onclick=()=>A.new({});
+const tick=()=>{const t=now();if(t!==today){if(sel===today)sel=t;render()}};setInterval(tick,6e4);document.addEventListener('visibilitychange',()=>document.hidden||tick());
+
+(async()=>{render();let a=null,b=null;try{a=JSON.parse(localStorage.getItem(KEY))}catch{}
+const idb=new Promise(ok=>ok(tx('readonly',o=>o.get('state')))).catch(()=>null);
+b=await(a?Promise.race([idb,new Promise(ok=>setTimeout(ok,1500))]):idb);
+const s=[a,b].filter(Boolean).map(clean).sort((x,y)=>y.at-x.at)[0];if(s)use(s);ready=true;render();if(s&&a?.at!==b?.at)persist(); // one copy was missing or behind, so bring them level
+navigator.storage?.persist?.().catch(()=>{})})();
+// Keep a second open tab in step.
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{use(clean(JSON.parse(e.newValue)));render()}catch{}});
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{}));
+}</script>
+</body>
+</html>
