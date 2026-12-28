@@ -19,7 +19,7 @@
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}html:has(dialog[open]){overflow:hidden}
 body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:500 16px/1.4 Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button,input,select{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid currentColor;outline-offset:2px}
 h1,h2,h3,p{margin:0;line-height:1.1}h1,h2{font-weight:600}
 /* iOS draws white status-bar text over the page, so keep a dark strip behind it. */
@@ -30,6 +30,8 @@ header.band{padding-top:calc(var(--safe-top) + 22px)}
 .am{--b:light-dark(#ffcf3f,#4d3700);--i:light-dark(#3b2700,#ffe9ab);--d:light-dark(#fff,#ffdf7e);--di:#3b2700;--t:light-dark(#ffffff70,#ffffff17)}
 .day{--b:light-dark(#61c5ee,#0b3f5a);--i:light-dark(#042c40,#d2f0ff);--d:light-dark(#fff,#aee4fc);--di:#042c40;--t:light-dark(#ffffff70,#ffffff17)}
 .pm{--b:light-dark(#27327a,#10153a);--i:#e6e9ff;--d:light-dark(#fff,#c3caff);--di:#151c52;--t:#ffffff1f}
+.week{--b:light-dark(#bfe08a,#26380f);--i:light-dark(#1d2e08,#e3f5c4);--d:light-dark(#fff,#cdeb9c);--di:#1d2e08;--t:light-dark(#ffffff70,#ffffff17)}
+.month{--b:light-dark(#efa883,#542713);--i:light-dark(#3d1606,#ffdccb);--d:light-dark(#fff,#ffc9b0);--di:#3d1606;--t:light-dark(#ffffff70,#ffffff17)}
 svg.ic{width:1em;height:1em;fill:currentColor;display:block;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -65,6 +67,11 @@ svg.ic{width:1em;height:1em;fill:currentColor;display:block;flex:none}
 .pips button{height:48px;display:grid;place-items:center;font-size:30px;opacity:.28;border-radius:14px}.pips .f{opacity:1}
 .stp{width:58px;min-height:58px;border-radius:20px;background:var(--i);color:var(--b);font-size:30px;font-weight:600;flex:none}.on .stp{background:var(--di);color:var(--d)}.stp.mi{background:none;color:inherit;border:3px solid currentColor}
 @media(max-width:519px){.g.odd .t:last-child{grid-column:1/-1;min-height:120px}}
+.week .t{min-height:206px}.dots{display:flex;gap:4px;margin-top:7px;font-size:11px;line-height:1}.dots i{font-style:normal;flex:1;max-width:20px;display:grid;justify-items:center;gap:3px}.dots i::after{content:"";width:100%;max-width:14px;aspect-ratio:1;border-radius:50%;border:2px solid currentColor;opacity:.4}.dots .f::after{background:var(--hot);border-color:var(--hot);opacity:1}
+.month .g{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.month .t{min-height:132px}.month .hit{padding-right:84px}.month .t.on .hit small{font-size:16px;line-height:1.3}
+.t.now{box-shadow:0 0 0 3px var(--i)}.tag{position:absolute;left:74px;top:26px;background:var(--i);color:var(--b);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600}
+.log{display:grid;gap:8px;max-width:640px}.log h3{font-size:18px;margin-top:10px}.log button{text-align:left;background:light-dark(#ffffff70,#ffffff17);border-radius:18px;padding:12px 14px;width:100%;min-height:50px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}.log small{display:block;font-size:14px;font-weight:600}.sh .log button{background:light-dark(#0000000d,#ffffff17)}
+.pin{text-align:left;margin-top:14px;min-height:44px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.shelf small{font-size:13px;font-weight:600}
 .emp{border:3px dashed currentColor;border-radius:26px;padding:22px;width:100%;font-weight:600;min-height:90px}
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));row-gap:22px}
 .shelf button{display:flex;flex-direction:column;align-items:center;justify-content:end;text-align:center;font-size:14px;line-height:1.15;font-weight:600}
@@ -84,7 +91,7 @@ dialog::backdrop{background:#1a0a18a6}dialog[open]{animation:up .28s}@keyframes 
 .cal button{background:light-dark(#0000000d,#ffffff17)}.cal .y{background:var(--hot);color:#fff;font-weight:600}.cal .z{border:2px dashed var(--hot)}.cal .now{outline:2px solid var(--sink)}.cal :disabled{opacity:.3;cursor:default}
 .mo{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:18px;margin-bottom:6px}
 .btn{min-height:50px;border-radius:17px;padding:0 18px;font-weight:600;background:light-dark(#0000000f,#ffffff1c)}.btn.p{background:var(--hot);color:#fff}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
-label,.fl{display:grid;gap:7px;font-weight:600}input[type=text],input[type=number]{width:100%;height:50px;border-radius:15px;border:2px solid light-dark(#00000030,#ffffff45);background:none;padding:0 14px;font-size:17px;font-weight:500}
+label,.fl{display:grid;gap:7px;font-weight:600}input[type=text],input[type=number],select{width:100%;height:50px;border-radius:15px;border:2px solid light-dark(#00000030,#ffffff45);background:none;padding:0 14px;font-size:17px;font-weight:500}
 .pick{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}.pick button{height:46px;border-radius:14px;background:light-dark(#0000000d,#ffffff17);display:grid;place-items:center;font-size:25px}.pick.tx button{font-size:16px;font-weight:600}
 .pick [aria-pressed=true]{background:var(--sink);color:var(--sheet)}.sw button{background:var(--c)!important}.sw [aria-pressed=true]{box-shadow:0 0 0 3px var(--sheet),0 0 0 6px var(--sink)}
 .b3{grid-template-columns:repeat(3,1fr)}.b7{grid-template-columns:repeat(7,minmax(0,1fr))}.two{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
@@ -131,7 +138,10 @@ home:"M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,
 star:"M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"
 };
 const GL=['#1f9e93','#e0264f','#2f62d9','#f08a24','#8a4fc9','#3d9a4a','#e35f9c','#155e75','#d6a400','#5c6bc0'],CLAY='#c67a4f',GOLD='#f2c230';
-const BL={am:'Morning',day:'All day',pm:'Night'},MS=[3,7,14,21,30,50,75,100,150,200,365],WD=['S','M','T','W','T','F','S'];
+const BL={am:'Morning',day:'All day',pm:'Night',week:'This week',month:'This month'},DAILY=['am','day','pm'],WD=['S','M','T','W','T','F','S'];
+// Each rhythm has its own pace. gl: periods until glaze, gold band, gold rim. sp: how fast the pot rises. ms: milestones. min: shortest ended streak worth keeping.
+const RH={d:{u:'day',gl:[7,50,100],sp:12,ms:[3,7,14,21,30,50,75,100,150,200,365],min:3,x:1},w:{u:'week',gl:[4,13,26],sp:6,ms:[2,4,8,13,20,26,39,52,104],min:2,x:7},m:{u:'month',gl:[3,6,12],sp:3,ms:[2,3,6,9,12,18,24,36],min:2,x:30}};
+const rh=h=>RH[h.b==='week'?'w':h.b==='month'?'m':'d'],per=h=>!DAILY.includes(h.b);
 const PR=[t=>13+14*Math.sin(Math.PI*t**.8),t=>8+18*Math.exp(-(((t-.32)/.26)**2))+Math.max(0,t-.8)*28,t=>11+16*Math.sqrt(t),t=>21+5*Math.sin(Math.PI*t)-Math.max(0,t-.8)*32];
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const ic=k=>`<svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><path d="${IC[k]||IC.star}"/></svg>`;
@@ -140,41 +150,64 @@ const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const dt=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c,12)};
 const add=(k,n)=>{const d=dt(k);d.setDate(d.getDate()+n);return key(d)};
 const now=()=>key(new Date(Date.now()-108e5)); // the day rolls over at 3am, so late nights still count
-const dn=n=>n+(n===1?' day':' days');
+const pl=(n,u)=>n+' '+u+(n===1?'':'s'),dn=n=>pl(n,'day'),un=(n,h)=>pl(n,rh(h).u);
 
-let H=[],L={},today=now(),sel=today,view='today',ready=false,pop='',days=[],S={},open=null,draft=null,mon='',tt;
+let H=[],L={},N={},note=null,today=now(),sel=today,view='today',ready=false,pop='',days=[],S={},open=null,draft=null,mon='',tt;
 
-// A pot: one coil per streak day. Glazed from day 7, gold band at 50, gold rim at 100.
-const pot=(n,h)=>{const sh=PR[[...h.id].reduce((a,c)=>a+c.charCodeAt(),0)%4],R=Math.min(n,30),T=n?10+56*(1-Math.exp(-n/12)):0,th=T/(R||1),g=n<7?0:Math.min(1,.35+(n-7)/22);let o='';
-for(let j=0;j<R;j++){const r=sh((j+.5)*th/66),y=76-(j+1)*th,q=(j+1)/R;const c=(n>=100&&j===R-1)||(n>=50&&j===Math.floor(R*.6))?GOLD:q>1-g?GL[h.c%GL.length]:CLAY;
+// A pot: one coil per day, week or month of the streak, glazed and gilded at the rhythm's gl marks.
+const pot=(n,h)=>{const{gl:[ga,gb,gc],sp}=rh(h),sh=PR[[...h.id].reduce((a,c)=>a+c.charCodeAt(),0)%4],R=Math.min(n,30),T=n?10+56*(1-Math.exp(-n/sp)):0,th=T/(R||1),g=n<ga?0:Math.min(1,.35+(n-ga)/(ga*3.1));let o='';
+for(let j=0;j<R;j++){const r=sh((j+.5)*th/66),y=76-(j+1)*th,q=(j+1)/R;const c=(n>=gc&&j===R-1)||(n>=gb&&j===Math.floor(R*.6))?GOLD:q>1-g?GL[h.c%GL.length]:CLAY;
 o+=`<rect x="${(32-r).toFixed(1)}" y="${y.toFixed(1)}" width="${(2*r).toFixed(1)}" height="${(th+.5).toFixed(1)}" rx="${Math.min(4,th/2).toFixed(1)}" fill="${c}"/><rect x="${(32+r*.35).toFixed(1)}" y="${y.toFixed(1)}" width="${(r*.62).toFixed(1)}" height="${(th+.4).toFixed(1)}" rx="${Math.min(4,th/2).toFixed(1)}" fill="#200" opacity=".17"/><rect x="${(32-r*.72).toFixed(1)}" y="${(y+th*.2).toFixed(1)}" width="${(r*.3).toFixed(1)}" height="${(th*.4).toFixed(1)}" rx="1" fill="#fff" opacity=".38"/>`}
 if(!n)o=`<path d="M22 76q0-9 10-9t10 9z" fill="${CLAY}" opacity=".6"/>`;
 return`<svg viewBox="0 0 64 80" aria-hidden="true">${o}<ellipse cx="32" cy="77" rx="29" ry="3" fill="currentColor" opacity=".75"/></svg>`};
 
 // Editing a habit's goal or days only applies from today: h.r keeps the earlier rules, each valid through date u, so old streaks stay as earned.
 const rule=(h,d)=>h.r?.find(x=>d<=x.u)||h;
-const val=(h,d)=>L[d]?.[h.id]||0,done=(h,d)=>val(h,d)>=rule(h,d).t,pass=(h,d)=>val(h,d)===-1;
-const due=(h,d)=>rule(h,d).w.includes(dt(d).getDay());
-const list=(b,d)=>H.filter(h=>(!b||h.b===b)&&(due(h,d)||val(h,d)));
+// A daily one-tap habit stores 1 when tapped and AUTO when a linked habit (h.a) ticked it, so undoing the link undoes only that.
+const AUTO=2;
+const val=(h,d)=>L[d]?.[h.id]||0,done=(h,d)=>val(h,d)>=(per(h)?1:rule(h,d).t),pass=(h,d)=>val(h,d)===-1;
+const due=(h,d)=>!(h.z&&d>=h.z)&&rule(h,d).w.includes(dt(d).getDay());
+const list=(b,d)=>H.filter(h=>(b?h.b===b:!per(h))&&(due(h,d)||val(h,d)));
 const kept=(h,d)=>done(h,d)||pass(h,d);
+// Weeks run Monday to Sunday. span gives the first and last day of the week or month holding d.
+const span=(h,d)=>{if(h.b==='week'){const s=add(d,-((dt(d).getDay()+6)%7));return[s,add(s,6)]}const s=d.slice(0,8)+'01',x=dt(s);return[s,key(new Date(x.getFullYear(),x.getMonth()+1,0,12))]};
+const logs=(h,d)=>{const[s,e]=span(h,d),o=[];for(let k=s;k<=e;k=add(k,1))if(val(h,k)>0)o.push(k);return o};
+const prule=(h,d)=>{const R=rule(h,span(h,d)[1]);return{t:R.t,g:Math.min(R.g||R.t,R.t)}};
+// Periods: reaching the goal adds a coil, reaching the minimum only holds the streak. The current period can't break it, nor can one you joined partway or completed the habit in.
+const calcPer=h=>{const f=Object.keys(L).filter(d=>val(h,d)>0).sort()[0];let run=0,best=0,tot=0,s='',e='',past=[];const from=[f,h.k].filter(Boolean).sort()[0],min=rh(h).min,end=h.z&&h.z<today?h.z:today;
+for(let d=span(h,from)[0];d<=end;){const[a,z]=span(h,d),n=logs(h,a).length,{t,g}=prule(h,a);if(n>=t){if(!run)s=a;run++;tot++;e=z;best=Math.max(best,run)}else if(n>=g||z>=end||(a<from&&from<=z)||(a<h.k&&h.k<=z));else{if(run>=min)past.push({n:run,s,e});run=0}d=add(z,1)}
+return{cur:run,best,tot,past,e}};
+const live=()=>H.filter(h=>!h.z);
 const calc=()=>{const f=Object.keys(L).filter(d=>Object.values(L[d]).some(Boolean)).sort()[0]||today;days=[];for(let d=f;d<=today;d=add(d,1))days.push([d,dt(d).getDay()]);
-S={};for(const h of H){let run=0,best=0,tot=0,s='',e='',past=[];for(const[d,w]of days){if(done(h,d)){if(!run)s=d;run++;tot++;e=d;best=Math.max(best,run)}else if(pass(h,d)||!rule(h,d).w.includes(w)||d===today);else{if(run>2)past.push({n:run,s,e});run=0}}S[h.id]={cur:run,best,tot,past}}
-const from={};for(const h of H)from[h.id]=[h.k,...(days.find(([d])=>val(h,d))||[]).slice(0,1)].sort()[0];for(const b in BL){let r=0;for(const[d]of days){const l=H.filter(h=>h.b===b&&due(h,d)&&(from[h.id]<=d));if(!l.length)continue;if(l.every(h=>kept(h,d)))r++;else if(d!==today)r=0}S[b]=r}};
+S={};for(const h of H){if(per(h)){S[h.id]=calcPer(h);continue}let run=0,best=0,tot=0,s='',e='',past=[];for(const[d,w]of days){if(done(h,d)){if(!run)s=d;run++;tot++;e=d;best=Math.max(best,run)}else if(pass(h,d)||!rule(h,d).w.includes(w)||d===today||(h.z&&d>=h.z));else{if(run>2)past.push({n:run,s,e});run=0}}S[h.id]={cur:run,best,tot,past,e}}
+for(const h of H)if(h.z&&S[h.id].cur)S[h.id].past.push({n:S[h.id].cur,e:h.z,fin:true});
+const from={};for(const h of H)from[h.id]=[h.k,...(days.find(([d])=>val(h,d))||[]).slice(0,1)].sort()[0];for(const b of DAILY){let r=0;for(const[d]of days){const l=H.filter(h=>h.b===b&&due(h,d)&&(from[h.id]<=d));if(!l.length)continue;if(l.every(h=>kept(h,d)))r++;else if(d!==today)r=0}S[b]=r}};
+
+const noteOf=(h,d)=>val(h,d)>0&&N[d]?.[h.id]||'';
+const md=(d,o={month:'short',day:'numeric'})=>dt(d).toLocaleDateString('en-US',o);
+const best=h=>{const[a,z]=span(h,sel);return h.s==='f'?sel<=add(a,6):h.s==='l'?sel>=add(z,-6):false};
+const ptile=h=>{const l=logs(h,sel),c=l.length,{t,g}=prule(h,sel),n=S[h.id].cur,full=c>=t,here=val(h,sel)>0,nm=esc(h.n),u=rh(h).u,now=!full&&best(h),nt=l.map(d=>noteOf(h,d)).filter(Boolean).pop();
+const st=t>1?`${c} of ${t}${c>=g&&!full?', streak safe':''}`:full?(nt?esc(nt):'Done '+md(l[0],h.b==='week'?{weekday:'long'}:undefined)):'';
+return`<div class="t${full?' on':''}${now?' now':''}${pop===h.id?' pop':''}"><button class="hit" data-a="plog" data-h="${esc(h.id)}" aria-pressed="${here||full}"><i class="bx">${here||full?CK:ic(h.i)}</i><span>${nm}${st?`<small>${st}</small>`:''}${h.b==='week'?`<span class="dots" aria-hidden="true">${[0,1,2,3,4,5,6].map(i=>`<i class="${l.includes(add(span(h,sel)[0],i))?'f':''}">${WD[(i+1)%7]}</i>`).join('')}</span>`:''}</span></button>${now?'<span class="tag">Good week for this</span>':''}<button class="k" data-a="open" data-h="${esc(h.id)}" aria-label="${nm}: ${pl(n,u)} streak, details">${pot(n,h)}<b>${n}</b></button></div>`};
+const pband=b=>{const l=H.filter(h=>h.b===b&&(!h.z||sel<h.z||logs(h,sel).length)),c=l.filter(h=>logs(h,sel).length>=prule(h,sel).t).length,[a]=span({b},sel),ti=a===span({b},today)[0]?BL[b]:b==='week'?'Week of '+md(a):md(a,{month:'long'});
+return`<section class="band ${b}" id="${b}"><div class="in"><div class="bh"><h2>${ti}</h2><span>${c} of ${l.length}</span></div>${l.length?`<div class="g${l.length%2?' odd':''}">${l.map(ptile).join('')}</div>`:`<button class="emp" data-a="new" data-b="${b}">Add a habit to ${BL[b].toLowerCase()}</button>`}</div></section>`};
 
 const tile=h=>{const d=sel,G=rule(h,d).t,v=val(h,d),on=done(h,d),ps=pass(h,d),n=S[h.id].cur,cl=(on||ps?' on':'')+(pop===h.id?' pop':''),nm=esc(h.n);
 const k=`<button class="k" data-a="open" data-h="${esc(h.id)}" aria-label="${nm}: ${dn(n)} streak, details">${pot(n,h)}<b>${n}</b></button>`;
 if(G>1){const c=Math.max(0,v);return`<div class="t w${cl}"><div class="lv" style="height:${Math.min(100,c/G*100)}%"></div><div class="hd"><b>${c}</b> <small>of ${G} ${esc(h.u)}</small><h3 style="font-size:20px;margin-top:8px">${nm}</h3></div>${k}<div class="pm2"><button class="stp mi" data-a="dec" data-h="${esc(h.id)}" aria-label="One less">−</button>${G<=12?`<div class="pips">${Array.from({length:G},(_,i)=>`<button class="${i<c?'f':''}" data-a="pip" data-n="${i+1}" data-h="${esc(h.id)}" aria-label="Set to ${i+1}">${ic(h.i)}</button>`).join('')}</div>`:'<div class="pips"></div>'}<button class="stp" data-a="inc" data-h="${esc(h.id)}" aria-label="One more">+</button></div></div>`}
 return`<div class="t${cl}"><button class="hit" data-a="tog" data-h="${esc(h.id)}" aria-pressed="${on}"><i class="bx">${on?CK:ic(h.i)}</i><span>${nm}${ps?`<small>${esc(h.p)}, streak safe</small>`:''}</span></button>${k}${h.p&&!on&&!ps?`<button class="ps" data-a="pass" data-h="${esc(h.id)}">${esc(h.p)}</button>`:''}</div>`};
 
+const mrow=({d,h},i,a)=>`<button data-a="note" data-h="${esc(h.id)}" data-d="${d}"><small>${esc(h.n)}, ${md(d)}</small>${esc(noteOf(h,d))||'Add a note'}</button>`;
+
 const render=()=>{today=now();calc();const f=document.activeElement?.dataset||{},main=$('main');
 $('t-today').setAttribute('aria-pressed',view==='today');$('t-shelf').setAttribute('aria-pressed',view==='shelf');
 if(!ready)return;
 if(view==='today'){const l=list('',sel),c=l.filter(h=>kept(h,sel)).length,D=dt(sel);
-$('head').innerHTML=`<div class="sum"><b>${c}</b><div><p>of ${l.length} done</p><h1>${D.toLocaleDateString('en-US',{weekday:'long'})}</h1><p>${D.toLocaleDateString('en-US',{month:'long',day:'numeric'})}</p></div></div><div class="wk">${Array.from({length:7},(_,i)=>{const d=add(today,i-6),a=list('',d),p=a.length?a.filter(h=>kept(h,d)).length/a.length:0;return`<button data-a="day" data-d="${d}" aria-pressed="${d===sel}" class="${p===1?'full':''}" style="--p:${p*100}%" aria-label="${dt(d).toDateString()}, ${Math.round(p*100)}% done">${WD[dt(d).getDay()]}<i>${dt(d).getDate()}</i></button>`}).join('')}</div>${sel!==today?'<p class="note">You’re editing a past day.<button class="lnk" data-a="day" data-d="'+today+'">Back to today</button></p>':''}${H.length?'':'<p class="note">Each habit grows a coil pot, one coil for every day of its streak.</p><div class="start"><button class="p" data-a="ideas">Start with a few ideas</button><button data-a="restore">Restore a backup</button></div>'}`;
-main.innerHTML=Object.keys(BL).map(b=>{const l=list(b,sel),c=l.filter(h=>kept(h,sel)).length;return`<section class="band ${b}" id="${b}"><div class="in"><div class="bh"><h2>${BL[b]}</h2>${S[b]>1?`<span class="st">${dn(S[b])} all done</span>`:''}<span>${c} of ${l.length}</span></div>${l.length?`<div class="g${l.filter(h=>rule(h,sel).t<2).length%2?' odd':''}">${[...l].sort((x,y)=>(rule(y,sel).t>1)-(rule(x,sel).t>1)).map(tile).join('')}</div>`:`<button class="emp" data-a="new" data-b="${b}">Add a habit to ${BL[b].toLowerCase()}</button>`}</div></section>`}).join('')}
-else{const top=[...H].sort((a,b)=>S[b.id].cur-S[a.id].cur),t=top[0],n=t?S[t.id].cur:0,past=H.flatMap(h=>S[h.id].past.map(p=>({...p,h}))).sort((a,b)=>b.n-a.n);
-$('head').innerHTML=`<div class="sum"><b>${n}</b><div><h1>${n===1?'day':'days'} going</h1><p>${n?esc(t.n)+' leads':'Check something off to start a pot'}</p></div></div>`;
-main.innerHTML=`<section class="band" style="--b:light-dark(#ffe0db,#2c131a);--i:var(--ink)"><div class="in"><h2 style="font-size:28px">On the shelf</h2><p class="lead">Every day adds a coil. At 7 days the glaze goes on, at 50 a gold band, at 100 a gold rim.</p><div class="shelf">${top.map(h=>`<button data-a="open" data-h="${esc(h.id)}">${pot(S[h.id].cur,h)}<i>${S[h.id].cur}</i><span>${esc(h.n)}</span></button>`).join('')}</div></div></section><section class="band pm"><div class="in"><h2 style="font-size:28px">Finished pots</h2><p class="lead">${past.length?'Streaks that ended. You still made these.':'When a streak of 3 days or more ends, its pot is kept here.'}</p><div class="shelf">${past.slice(0,60).map(p=>`<button data-a="open" data-h="${esc(p.h.id)}">${pot(p.n,p.h)}<i>${p.n}</i><span>${esc(p.h.n)}, ${dt(p.e).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></button>`).join('')}</div></div></section>`}
+$('head').innerHTML=`<div class="sum"><b>${c}</b><div><p>of ${l.length} done</p><h1>${D.toLocaleDateString('en-US',{weekday:'long'})}</h1><p>${D.toLocaleDateString('en-US',{month:'long',day:'numeric'})}</p></div></div><div class="wk">${Array.from({length:7},(_,i)=>{const d=add(today,i-6),a=list('',d),p=a.length?a.filter(h=>kept(h,d)).length/a.length:0;return`<button data-a="day" data-d="${d}" aria-pressed="${d===sel}" class="${p===1?'full':''}" style="--p:${p*100}%" aria-label="${dt(d).toDateString()}, ${Math.round(p*100)}% done">${WD[dt(d).getDay()]}<i>${dt(d).getDate()}</i></button>`}).join('')}</div>${sel!==today?'<p class="note">You’re editing a past day.<button class="lnk" data-a="day" data-d="'+today+'">Back to today</button></p>':''}${H.filter(h=>h.b==='month'&&h.s==='f').map(h=>{const x=logs(h,sel).map(d=>noteOf(h,d)).filter(Boolean).pop();return x?`<button class="pin" data-a="open" data-h="${esc(h.id)}">${md(sel,{month:'long'})}: ${esc(x)}</button>`:''}).join('')}${H.length?'':'<p class="note">Each habit grows a coil pot, one coil for every day of its streak.</p><div class="start"><button class="p" data-a="ideas">Start with a few ideas</button><button data-a="restore">Restore a backup</button></div>'}`;
+main.innerHTML=DAILY.map(b=>{const l=list(b,sel),c=l.filter(h=>kept(h,sel)).length;return`<section class="band ${b}" id="${b}"><div class="in"><div class="bh"><h2>${BL[b]}</h2>${S[b]>1?`<span class="st">${dn(S[b])} all done</span>`:''}<span>${c} of ${l.length}</span></div>${l.length?`<div class="g${l.filter(h=>rule(h,sel).t<2).length%2?' odd':''}">${[...l].sort((x,y)=>(rule(y,sel).t>1)-(rule(x,sel).t>1)).map(tile).join('')}</div>`:`<button class="emp" data-a="new" data-b="${b}">Add a habit to ${BL[b].toLowerCase()}</button>`}</div></section>`}).join('')+pband('week')+pband('month')}
+else{const len=h=>S[h.id].cur*rh(h).x,top=live().sort((a,b)=>len(b)-len(a)),t=top[0],n=t?S[t.id].cur:0,past=H.flatMap(h=>S[h.id].past.map(p=>({...p,h}))).sort((a,b)=>!!b.fin-!!a.fin||b.n*rh(b.h).x-a.n*rh(a.h).x),mem=Object.keys(N).sort().reverse().flatMap(d=>H.filter(h=>noteOf(h,d)).map(h=>({d,h}))),yrs=[...new Set(mem.map(m=>m.d.slice(0,4)))];
+$('head').innerHTML=`<div class="sum"><b>${n}</b><div><h1>${t?pl(n,rh(t).u).replace(/^\d+ /,''):'days'} going</h1><p>${n?esc(t.n)+' leads':'Check something off to start a pot'}</p></div></div>`;
+main.innerHTML=`<section class="band" style="--b:light-dark(#ffe0db,#2c131a);--i:var(--ink)"><div class="in"><h2 style="font-size:28px">On the shelf</h2><p class="lead">Every day, week or month adds a coil. The glaze goes on at 7 days, 4 weeks or 3 months, then a gold band and a gold rim.</p><div class="shelf">${top.map(h=>`<button data-a="open" data-h="${esc(h.id)}">${pot(S[h.id].cur,h)}<i>${S[h.id].cur}</i><small>${pl(S[h.id].cur,rh(h).u).replace(/^\d+ /,'')}</small><span>${esc(h.n)}</span></button>`).join('')}</div></div></section>${mem.length||H.some(h=>h.b==='month')?`<section class="band month"><div class="in">${yrs.length?yrs.map(y=>`<h2 style="font-size:28px;margin-bottom:14px">${y} list</h2><div class="log" style="margin-bottom:22px">${mem.filter(m=>m.d.startsWith(y)).map(mrow).join('')}</div>`).join(''):`<h2 style="font-size:28px">${today.slice(0,4)} list</h2><p class="lead">Notes from your monthly habits collect here.</p>`}</div></section>`:''}<section class="band pm"><div class="in"><h2 style="font-size:28px">Finished pots</h2><p class="lead">${past.length?'Completed habits and streaks that ended. You still made these.':'Completed habits and ended streaks of 3 days, 2 weeks or 2 months are kept here.'}</p><div class="shelf">${past.slice(0,60).map(p=>`<button data-a="open" data-h="${esc(p.h.id)}">${pot(p.n,p.h)}<i>${p.n}</i><small>${pl(p.n,rh(p.h).u).replace(/^\d+ /,'')}</small><span>${esc(p.h.n)}, ${p.fin?'completed ':''}${md(p.e)}</span></button>`).join('')}</div></div></section>`}
 pop='';if(open&&!draft)sheet();if(f.a){const q=[...document.querySelectorAll(`${$('dlg').open?'#dlg':'#main,#head'}`)].flatMap(x=>[...x.querySelectorAll(`[data-a="${f.a}"]`)]).find(e=>e.dataset.h===f.h&&e.dataset.n===f.n&&e.dataset.d===f.d);q?.focus({preventScroll:true})}};
 
 const toast=(m,un)=>{clearTimeout(tt);const t=$('toast'),hide=()=>{if(t.matches(':popover-open'))t.hidePopover();t.hidden=true};hide();t.textContent=m;if(un){const b=document.createElement('button');b.className='lnk';b.textContent='Undo';b.onclick=()=>{hide();un()};t.append(b)}t.hidden=false;t.showPopover?.();tt=setTimeout(hide,un?7000:3200)};
@@ -183,40 +216,43 @@ const burst=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return
 
 // Saving: one JSON blob in localStorage, mirrored to IndexedDB because iOS can evict localStorage. The newer copy wins on load.
 const KEY='habitTrackerState',tx=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('habit-tracker',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>no(q.error);q.onsuccess=()=>{const db=q.result,t=db.transaction('kv',mode),g=fn(t.objectStore('kv'));t.oncomplete=()=>{db.close();ok(g.result)};t.onerror=t.onabort=()=>{db.close();no(t.error)}}});
-const pack=()=>({app:'habit-tracker',v:1,at:Date.now(),habits:H,days:L});
+const pack=()=>({app:'habit-tracker',v:2,at:Date.now(),habits:H,days:L,notes:N});
 const persist=()=>{const s=pack();let ls=true;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{ls=false}
 new Promise(ok=>ok(tx('readwrite',o=>o.put(s,'state')))).then(()=>say(''),()=>say(ls?'':'That change could not be saved on this device. Export a backup before closing.'))};
 const isDay=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&key(dt(d))===d&&d>'2000';
 const num=(v,lo,hi,df)=>Number.isFinite(+v)?Math.min(hi,Math.max(lo,Math.round(+v))):df;
 const week=w=>{const x=Array.isArray(w)?[...new Set(w)].filter(n=>Number.isInteger(n)&&n>=0&&n<7).sort():[];return x.length?x:[0,1,2,3,4,5,6]};
 // Everything read from storage or a backup file goes through here.
-const clean=s=>{const seen=new Set(),habits=(Array.isArray(s?.habits)?s.habits:[]).filter(h=>h&&typeof h.id==='string'&&h.id&&typeof h.n==='string'&&h.n.trim()&&Object.hasOwn(BL,h.b)&&!seen.has(h.id)&&seen.add(h.id)).map(h=>({id:h.id,n:h.n.slice(0,40),b:h.b,t:num(h.t??1,1,60,1),u:String(h.u??'').slice(0,16),w:week(h.w),i:Object.hasOwn(IC,h.i)?h.i:'star',c:num(h.c??0,0,GL.length-1,0),p:String(h.p??'').slice(0,24),o:num(h.o??0,0,9999,0),k:isDay(h.k)?h.k:today,...(Array.isArray(h.r)&&h.r.length?{r:h.r.filter(x=>x&&isDay(x.u)).map(x=>({u:x.u,t:num(x.t??1,1,60,1),w:week(x.w)})).sort((a,b)=>a.u<b.u?-1:1)}:{})}));
+const clean=s=>{const seen=new Set(),habits=(Array.isArray(s?.habits)?s.habits:[]).filter(h=>h&&typeof h.id==='string'&&h.id&&typeof h.n==='string'&&h.n.trim()&&Object.hasOwn(BL,h.b)&&!seen.has(h.id)&&seen.add(h.id)).map(h=>({id:h.id,n:h.n.slice(0,40),b:h.b,t:num(h.t??1,1,60,1),u:String(h.u??'').slice(0,16),w:week(h.w),i:Object.hasOwn(IC,h.i)?h.i:'star',c:num(h.c??0,0,GL.length-1,0),p:String(h.p??'').slice(0,24),o:num(h.o??0,0,9999,0),k:isDay(h.k)?h.k:today,g:num(h.g??h.t??1,1,60,1),s:h.s==='f'||h.s==='l'?h.s:'',q:String(h.q??'').slice(0,60),a:typeof h.a==='string'?h.a:'',...(isDay(h.z)?{z:h.z}:{}),...(Array.isArray(h.r)&&h.r.length?{r:h.r.filter(x=>x&&isDay(x.u)).map(x=>({u:x.u,t:num(x.t??1,1,60,1),g:num(x.g??x.t??1,1,60,1),w:week(x.w)})).sort((a,b)=>a.u<b.u?-1:1)}:{})}));
 const log={};for(const[d,v]of Object.entries(s?.days||{}))if(isDay(d)&&v&&typeof v==='object')log[d]=Object.fromEntries(Object.entries(v).map(([k,n])=>[k,num(n,-1,99,0)]));
-return{at:+s?.at||0,habits,days:log}};
-const use=s=>{H=s.habits;L=s.days;sort()};
+const notes={};for(const[d,v]of Object.entries(s?.notes||{}))if(isDay(d)&&v&&typeof v==='object')notes[d]=Object.fromEntries(Object.entries(v).filter(([,x])=>typeof x==='string'&&x).map(([k,x])=>[k,x.slice(0,200)]));
+return{at:+s?.at||0,habits,days:log,notes}};
+const use=s=>{H=s.habits;L=s.days;N=s.notes;sort()};
 const setV=(h,d,v)=>{const was=S[h.id].cur,bw=S[h.b];(L[d]??={})[h.id]=v;
+const to=h.a&&H.find(x=>x.id===h.a&&!per(x)&&!x.z&&rule(x,d).t===1);let linked=false;if(to){const o=L[d];if(v>0&&!done(to,d)){o[to.id]=AUTO;linked=true}else if(v<=0&&o[to.id]===AUTO)o[to.id]=0}
 persist();
-render();const n=S[h.id].cur;if(n>was&&MS.includes(n)){toast(`${h.n}: ${dn(n)}${n===7?', glaze unlocked':n===50?', gold band':n===100?', gold rim':'!'}`);burst()}else if(d===today&&v&&S[h.b]>bw&&list(h.b,d).length>1){toast(`${BL[h.b]} block done`);burst()}};
+render();const n=S[h.id].cur;const{gl,ms}=rh(h);if(n>was&&ms.includes(n)){toast(`${h.n}: ${un(n,h)}${n===gl[0]?', glaze unlocked':n===gl[1]?', gold band':n===gl[2]?', gold rim':'!'}`);burst()}else if(d===today&&v&&S[h.b]>bw&&list(h.b,d).length>1){toast(`${BL[h.b]} block done`);burst()}else if(linked)toast(`${to.n} checked off too`)};
 const sort=()=>H.sort((a,b)=>a.o-b.o||(a.id<b.id?-1:1));
 
-const sheet=()=>{const h=H.find(x=>x.id===open);if(!h){$('dlg').close();return}const s=S[h.id],nx=MS.find(m=>m>s.cur),m=dt(mon+'-01'),f=m.getDay(),len=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),y=$('dlg').scrollTop;
-$('dlg').innerHTML=`<div class="sh"><header><h2>${esc(h.n)}</h2><button class="x" data-a="close" aria-label="Close">×</button></header><div class="hero">${pot(s.cur,h)}<div style="flex:1"><b>${s.cur}</b>day streak<p>Best ${s.best}. Done ${dn(s.tot)} in total.</p>${nx?`<div class="bar"><i style="width:${s.cur/nx*100}%"></i></div><p>${nx-s.cur} to go until ${nx}</p>`:''}</div></div>
-<div><div class="mo"><button class="x" data-a="mon" data-n="-1" aria-label="Previous month">‹</button>${m.toLocaleDateString('en-US',{month:'long',year:'numeric'})}<button class="x" data-a="mon" data-n="1" aria-label="Next month">›</button></div><div class="cal">${WD.map(w=>`<em>${w}</em>`).join('')}${'<em></em>'.repeat(f)}${Array.from({length:len},(_,i)=>{const d=mon+'-'+String(i+1).padStart(2,'0');return`<button data-a="cal" data-d="${d}" class="${done(h,d)?'y':pass(h,d)?'z':''}${d===today?' now':''}" ${d>today?'disabled':''} aria-pressed="${done(h,d)}">${i+1}</button>`}).join('')}</div><p style="margin-top:10px;font-size:14px;line-height:1.35">Tap a day to fix it.${h.p?` Dashed means “${esc(h.p)}”: the streak holds but doesn’t grow.`:''}</p></div>
-<div class="row">${h.p?`<button class="btn" data-a="pass" data-h="${esc(h.id)}">${pass(h,sel)?'Clear':'Use'} “${esc(h.p)}” ${sel===today?'today':'on '+dt(sel).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</button>`:''}<button class="btn p" data-a="edit">Edit habit</button></div></div>`;$('dlg').scrollTop=y};
+const sheet=()=>{const h=H.find(x=>x.id===open);if(!h){$('dlg').close();return}const s=S[h.id],P=per(h),nx=rh(h).ms.find(m=>m>s.cur),R=P?prule(h,today):null,ent=h.q?Object.keys(L).filter(d=>val(h,d)>0).sort().reverse():[],m=dt(mon+'-01'),f=(m.getDay()+6)%7,len=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),y=$('dlg').scrollTop;
+$('dlg').innerHTML=`<div class="sh"><header><h2>${esc(h.n)}</h2><button class="x" data-a="close" aria-label="Close">×</button></header><div class="hero">${pot(s.cur,h)}<div style="flex:1"><b>${s.cur}</b>${rh(h).u} streak<p>Best ${s.best}. ${P?`Goal met in ${un(s.tot,h)}`:`Done ${dn(s.tot)}`} in total.</p>${R&&R.t>1?`<p>${R.t} times grows the pot${R.g<R.t?`, ${R.g} keeps the streak`:''}.</p>`:''}${h.z?`<p>Completed ${md(h.z)}.</p>`:nx?`<div class="bar"><i style="width:${s.cur/nx*100}%"></i></div><p>${nx-s.cur} to go until ${nx}</p>`:''}</div></div>
+<div><div class="mo"><button class="x" data-a="mon" data-n="-1" aria-label="Previous month">‹</button>${m.toLocaleDateString('en-US',{month:'long',year:'numeric'})}<button class="x" data-a="mon" data-n="1" aria-label="Next month">›</button></div><div class="cal">${[1,2,3,4,5,6,0].map(w=>`<em>${WD[w]}</em>`).join('')}${'<em></em>'.repeat(f)}${Array.from({length:len},(_,i)=>{const d=mon+'-'+String(i+1).padStart(2,'0');return`<button data-a="cal" data-d="${d}" class="${done(h,d)?'y':pass(h,d)?'z':''}${d===today?' now':''}" ${d>today?'disabled':''} aria-pressed="${done(h,d)}">${i+1}</button>`}).join('')}</div><p style="margin-top:10px;font-size:14px;line-height:1.35">Tap a day to fix it.${h.p?` Dashed means “${esc(h.p)}”: the streak holds but doesn’t grow.`:''}</p></div>${ent.length?`<div class="log">${ent.slice(0,24).map(d=>mrow({d,h})).join('')}</div>`:''}
+<div class="row">${h.p&&!P&&!h.z?`<button class="btn" data-a="pass" data-h="${esc(h.id)}">${pass(h,sel)?'Clear':'Use'} “${esc(h.p)}” ${sel===today?'today':'on '+dt(sel).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</button>`:''}${h.z?`<button class="btn" data-a="back">Bring back</button><button class="btn" data-a="erase">Delete</button>`:`<button class="btn" data-a="fin">Complete and replace</button><button class="btn p" data-a="edit">Edit habit</button>`}</div></div>`;$('dlg').scrollTop=y};
 const refocus=q=>document.querySelector('#dlg '+q)?.focus({preventScroll:true});
 
 const seg=(f,o,c='')=>`<div class="pick ${c}">${o.map(([v,l,a,s])=>`<button type="button" data-a="set" data-f="${f}" data-v="${v}" aria-pressed="${f==='w'?draft.w.includes(+v):String(draft[f])===String(v)}" ${a?`aria-label="${a}"`:''} ${s?`style="--c:${s}"`:''}>${l}</button>`).join('')}</div>`;
 const form=()=>{const h=draft,nu=!h.id,y=$('dlg').scrollTop;$('dlg').innerHTML=`<form class="sh" id="hf"><header><h2>${nu?'New habit':'Edit habit'}</h2><button type="button" class="x" data-a="close" aria-label="Close">×</button></header>
 <label>Name<input type="text" id="f-n" maxlength="40" required autocomplete="off" value="${esc(h.n)}" placeholder="Walk after lunch"></label>
-<div class="fl">When${seg('b',Object.entries(BL),'tx b3')}</div>
+<div class="fl">When${seg('b',Object.entries(BL).filter(([b])=>nu||per({b})===per(h)&&(!per(h)||b===h.b)),'tx b3')}</div>
+${per(h)?`<div class="two" style="grid-template-columns:1fr 1fr;align-items:end"><label>Times a ${rh(h).u}<input type="number" id="f-t" min="1" max="${h.b==='week'?7:28}" inputmode="numeric" value="${h.t}"></label><label>Keeps the streak<input type="number" id="f-g" min="1" max="28" inputmode="numeric" value="${Math.min(h.g||h.t,h.t)}"></label></div>${h.b==='month'?`<div class="fl">Best time${seg('s',[['','Any time'],['f','First week'],['l','Last week']],'tx b3')}</div><label>Question to ask when it’s done, if any<input type="text" id="f-q" maxlength="60" autocomplete="off" value="${esc(h.q)}" placeholder="What did you do?"></label>`:''}<label>Also checks off<select id="f-a"><option value="">Nothing else</option>${live().filter(x=>!per(x)&&x.t===1).map(x=>`<option value="${esc(x.id)}" ${x.id===h.a?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label>`:`
 <div class="fl">How you check it off${seg('m',[['1','One tap'],['2','Count up']],'tx b3')}</div>
 ${h.m==2?`<div class="two"><label>Daily goal<input type="number" id="f-t" min="2" max="60" inputmode="numeric" value="${h.t>1?h.t:8}"></label><label>Unit<input type="text" id="f-u" maxlength="16" value="${esc(h.u)}" placeholder="cups"></label></div>`:''}
-<div class="fl">Days${seg('w',WD.map((w,i)=>[i,w,['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i]]),'tx b7')}</div>
+<div class="fl">Days${seg('w',WD.map((w,i)=>[i,w,['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i]]),'tx b7')}</div>`}
 <div class="fl">Icon${seg('i',Object.keys(IC).map(k=>[k,ic(k),k]))}</div><div class="fl">Glaze${seg('c',GL.map((c,i)=>[i,'','Glaze '+(i+1),c]),'sw')}</div>
-<label>Allowed exception, if any<input type="text" id="f-p" maxlength="24" autocomplete="off" value="${esc(h.p)}" placeholder="Special occasion"></label>
+${per(h)?'':`<label>Allowed exception, if any<input type="text" id="f-p" maxlength="24" autocomplete="off" value="${esc(h.p)}" placeholder="Special occasion"></label>`}
 <button class="btn p">${nu?'Add habit':'Save'}</button>${nu?'':`<div class="row"><button type="button" class="btn" data-a="mv" data-n="-1">Move up</button><button type="button" class="btn" data-a="mv" data-n="1">Move down</button><button type="button" class="btn" data-a="del">Delete</button></div>`}</form>`;$('dlg').scrollTop=y};
-const read=()=>{const g=(i,f)=>{const e=$('f-'+i);if(e)draft[i]=f?f(e.value):e.value};g('n');g('u');g('p');g('t',v=>Math.max(2,Math.min(60,Math.round(+v)||8)))};
-const fresh=b=>({n:'',b,m:1,t:1,u:'',w:[0,1,2,3,4,5,6],i:'star',c:H.length%GL.length,p:''});
+const read=()=>{const g=(i,f)=>{const e=$('f-'+i);if(e)draft[i]=f?f(e.value):e.value};g('n');g('u');g('p');g('q');g('a');if(per(draft)){g('t',v=>num(v||1,1,draft.b==='week'?7:28,1));g('g',v=>num(v||1,1,draft.t,1))}else g('t',v=>Math.max(2,Math.min(60,Math.round(+v)||8)))};
+const fresh=b=>({n:'',b,m:1,t:1,u:'',w:[0,1,2,3,4,5,6],i:'star',c:H.length%GL.length,p:'',g:1,s:'',q:b==='month'?'What did you do?':'',a:''});
 const show=()=>{if(!$('dlg').open){$('dlg').showModal();$('dlg').scrollTop=0}};
 const A={
 day:e=>{sel=e.d;render()},
@@ -225,14 +261,19 @@ inc:(e,h)=>{pop=h.id;setV(h,sel,Math.min(99,Math.max(0,val(h,sel))+1))},
 dec:(e,h)=>{const v=val(h,sel);if(v)setV(h,sel,Math.max(0,v-1))},
 pip:(e,h)=>{const v=val(h,sel);pop=h.id;setV(h,sel,v===+e.n?v-1:+e.n)},
 pass:(e,h)=>setV(h,sel,pass(h,sel)?0:-1),
+plog:(e,h)=>{const here=val(h,sel)>0,{t}=prule(h,sel),c=logs(h,sel).length;if(c>=t&&t===1&&(!here||h.q))return A.open(e,h);pop=h.id;setV(h,sel,here?0:1);if(!here&&h.q)A.note({d:sel},h)},
+note:(e,h)=>{note={id:h.id,d:e.d,back:open};open=null;draft=null;$('dlg').innerHTML=`<form class="sh" id="nf"><header><h2>${esc(h.n)}</h2><button type="button" class="x" data-a="close" aria-label="Close">×</button></header><label>${esc(h.q||'What did you do?')}<input type="text" id="n-t" maxlength="200" autocomplete="off" value="${esc(N[e.d]?.[h.id]||'')}"></label><button class="btn p">Save note</button></form>`;show();$('n-t').focus()},
+fin:()=>{const h=H.find(x=>x.id===open);h.z=today;persist();render();const{id,k,r,z,...x}=h;open=null;draft={...fresh(h.b),w:[...h.w],p:h.p,o:h.o,t:per(h)?h.t:1,g:per(h)?h.g:1,s:h.s,q:h.q,a:h.a};form();$('dlg').scrollTop=0;toast(h.n+' completed. What’s next?')},
+back:()=>{const h=H.find(x=>x.id===open);delete h.z;persist();render();toast(h.n+' is back')},
+erase:()=>{draft=H.find(x=>x.id===open);A.del()},
 open:(e,h)=>{open=h.id;draft=null;mon=sel.slice(0,7);sheet();show()},
 mon:e=>{const m=dt(mon+'-01');m.setMonth(m.getMonth()+ +e.n);const k=key(m).slice(0,7);if(k<=today.slice(0,7)){mon=k;sheet();refocus(`[data-a=mon][data-n="${e.n}"]`)}},
-cal:e=>{const h=H.find(x=>x.id===open);setV(h,e.d,done(h,e.d)?0:rule(h,e.d).t)},
+cal:e=>{const h=H.find(x=>x.id===open);setV(h,e.d,done(h,e.d)?0:per(h)?1:rule(h,e.d).t)},
 close:()=>$('dlg').close(),
 new:e=>{if(!ready)return;open=null;draft=fresh(e.b||'am');form();show()},
 edit:()=>{const h=H.find(x=>x.id===open);draft={...h,w:[...h.w],m:h.t>1?2:1};form();$('dlg').scrollTop=0},
-set:e=>{read();if(e.f==='w'){const v=+e.v;const w=draft.w.includes(v)?draft.w.filter(x=>x!==v):[...draft.w,v].sort();if(w.length)draft.w=w}else draft[e.f]=e.f==='c'||e.f==='m'?+e.v:e.v;form();document.querySelector(`#dlg [data-f="${e.f}"][data-v="${e.v}"]`)?.focus({preventScroll:true})},
-mv:e=>{const h=H.find(x=>x.id===draft.id),l=H.filter(x=>x.b===h.b),i=l.indexOf(h),j=i+ +e.n;if(!l[j])return toast('Already at the '+(j<0?'top':'bottom'));l.splice(i,1);l.splice(j,0,h);l.forEach((x,q)=>x.o=q);persist();draft.o=h.o;sort();render();toast(`Now ${j+1} of ${l.length} in ${BL[h.b].toLowerCase()}`)},
+set:e=>{read();if(e.f==='b'&&(per(draft)!==per({b:e.v})||per({b:e.v})&&draft.b!==e.v)){draft.t=draft.g=draft.m=1;draft.s='';draft.q=e.v==='month'?draft.q||'What did you do?':'';draft.w=[0,1,2,3,4,5,6]}if(e.f==='w'){const v=+e.v;const w=draft.w.includes(v)?draft.w.filter(x=>x!==v):[...draft.w,v].sort();if(w.length)draft.w=w}else draft[e.f]=e.f==='c'||e.f==='m'?+e.v:e.v;form();document.querySelector(`#dlg [data-f="${e.f}"][data-v="${e.v}"]`)?.focus({preventScroll:true})},
+mv:e=>{const h=H.find(x=>x.id===draft.id),l=H.filter(x=>x.b===h.b&&!x.z),i=l.indexOf(h),j=i+ +e.n;if(!l[j])return toast('Already at the '+(j<0?'top':'bottom'));l.splice(i,1);l.splice(j,0,h);l.forEach((x,q)=>x.o=q);persist();draft.o=h.o;sort();render();toast(`Now ${j+1} of ${l.length} in ${BL[h.b].toLowerCase()}`)},
 del:()=>{const h=H.find(x=>x.id===draft.id);H=H.filter(x=>x!==h);persist();$('dlg').close();render();toast(h.n+' deleted',()=>{if(!H.some(x=>x.id===h.id))H.push(h);sort();persist();render()})},
 ideas:()=>{if(H.length)return;H=[['Stretch','am','stretch',0],['Drink water','day','drop',2,8,'cups'],['Go for a walk','day','walk',5],['Read before bed','pm','book',8]].map(([n,b,i,c,t,u],o)=>({...fresh(b),id:'h'+Date.now().toString(36)+o,n,i,c,o,t:t||1,u:u||'',k:today}));persist();render();toast('Tap a pot to edit its habit')},
 more:()=>{open=null;draft=null;$('dlg').innerHTML=`<div class="sh"><header><h2>Backup</h2><button class="x" data-a="close" aria-label="Close">×</button></header><p style="line-height:1.4">Your habits are saved only on this device. Export a backup now and then, or to move them to another device.</p><div class="row"><button class="btn p" data-a="export" ${H.length?'':'disabled'}>Export backup</button><button class="btn" data-a="restore">Restore backup</button></div></div>`;show()},
@@ -241,13 +282,17 @@ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))try
 const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup saved as '+n)},
 restore:()=>$('file').click()};
 $('file').addEventListener('change',async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let s;try{s=clean(JSON.parse(await f.text()));if(!s.habits.length)throw 0}catch{return toast('That file isn’t a habits backup')}
-const n=s.habits.length+(s.habits.length===1?' habit':' habits');if(H.length&&!confirm(`Replace everything on this device with this backup (${n}, ${dn(Object.keys(s.days).length)} logged)?`))return;
+const n=pl(s.habits.length,'habit'),plan=!Object.keys(s.days).length&&Object.keys(L).length;
+// A file with no logged days is a plan: swap the habit list but keep this device's history.
+if(H.length&&!confirm(plan?`Replace your habit list with this one (${n})? Days you've already logged are kept.`:`Replace everything on this device with this backup (${n}, ${dn(Object.keys(s.days).length)} logged)?`))return;
+if(plan){s.days=L;s.notes=N}
 use(s);persist();$('dlg').close();view='today';sel=today;render();toast(n+' restored')});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b){if(e.target===$('dlg'))$('dlg').close();return}const h=H.find(x=>x.id===b.dataset.h);if(b.dataset.h&&!h)return;const t=now();if(t!==today&&sel===today){sel=t;today=t;if(!b.closest('dialog')){render();toast('New day. Your list has been reset.');return}}A[b.dataset.a](b.dataset,h)});
-document.addEventListener('submit',e=>{e.preventDefault();read();const{m,...h}=draft;h.n=h.n.trim();h.p=(h.p||'').trim();if(!h.n)return;if(m==1){h.t=1;h.u=''}else{h.t=Math.max(2,h.t);h.u=(h.u||'times').trim()}
-const old=H.find(x=>x.id===h.id);if(!old){h.id='h'+Date.now().toString(36);h.k=today}if(!old||old.b!==h.b)h.o=Math.max(-1,...H.filter(x=>x.b===h.b).map(x=>x.o))+1;if(old&&(old.t!==h.t||String(old.w)!==String(h.w))&&Object.keys(L).some(d=>d<today&&L[d][h.id])){const u=add(today,-1);if(!old.r?.some(x=>x.u===u))h.r=[...(old.r||[]),{u,t:old.t,w:old.w}]}
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='nf'){const v=$('n-t').value.trim(),{id,d,back}=note;if(v)(N[d]??={})[id]=v;else if(N[d])delete N[d][id];persist();if(back){open=back;render();sheet()}else{$('dlg').close();render()}return}
+read();const{m,...h}=draft;h.n=h.n.trim();h.p=(h.p||'').trim();if(!h.n)return;if(per(h)){h.u='';h.p='';h.q=(h.q||'').trim();h.g=Math.min(h.g,h.t)}else if(m==1){h.t=1;h.u=''}else{h.t=Math.max(2,h.t);h.u=(h.u||'times').trim()}
+const old=H.find(x=>x.id===h.id);if(!old){h.id='h'+Date.now().toString(36);h.k=today}if(old?old.b!==h.b:h.o==null)h.o=Math.max(-1,...H.filter(x=>x.b===h.b).map(x=>x.o))+1;if(old&&(old.t!==h.t||(per(h)&&old.g!==h.g)||String(old.w)!==String(h.w))&&Object.keys(L).some(d=>d<today&&L[d][h.id])){const u=add(today,-1);if(!old.r?.some(x=>x.u===u))h.r=[...(old.r||[]),{u,t:old.t,g:old.g,w:old.w}]}
 H=H.filter(x=>x.id!==h.id).concat(h);sort();persist();$('dlg').close();view='today';render();toast(old?'Saved':h.n+' added')});
-$('dlg').addEventListener('close',()=>{open=null;draft=null});
+$('dlg').addEventListener('close',()=>{open=null;draft=null;note=null});
 $('t-today').onclick=()=>{view='today';render()};$('t-shelf').onclick=()=>{view='shelf';render()};$('add').onclick=()=>A.new({});
 const tick=()=>{const t=now();if(t!==today){if(sel===today)sel=t;render()}};setInterval(tick,6e4);document.addEventListener('visibilitychange',()=>document.hidden||tick());
 
